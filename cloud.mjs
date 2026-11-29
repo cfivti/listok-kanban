@@ -21,8 +21,18 @@ export async function createCloudClient({ url, publishableKey }) {
     document.head.append(loader);
   });
   return globalThis.supabase.createClient(origin.origin, publishableKey, {
-    auth: { detectSessionInUrl: false, storageKey: "listok-auth-v1" },
+    auth: { flowType: "pkce", detectSessionInUrl: true, storageKey: "listok-auth-v1" },
   });
+}
+
+export async function enabledSocialProviders({ url, publishableKey }) {
+  const response = await fetch(new URL("/auth/v1/settings", url), {
+    headers: { apikey: publishableKey },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Could not load sign-in settings");
+  const { external } = await response.json();
+  return ["google", "apple"].filter(provider => external?.[provider] === true);
 }
 
 function uniqueId(item, used) {

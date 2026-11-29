@@ -58,7 +58,10 @@
     .sidebar-icon::before { content: ""; position: absolute; inset: 0 auto 0 5px; width: 1.5px; background: currentColor; }
     .workspace.is-sidebar-collapsed { grid-template-columns: 54px minmax(0, 1fr); }
     .is-sidebar-collapsed .sidebar { padding-inline: 10px; }
-    .is-sidebar-collapsed .brand, .is-sidebar-collapsed .sidebar-content { display: none; }
+    .is-sidebar-collapsed .brand,
+    .is-sidebar-collapsed .sidebar-heading,
+    .is-sidebar-collapsed .cloud-controls { display: none; }
+    .is-sidebar-collapsed .sidebar-top { margin-bottom: 16px; }
     .sidebar-content { display: flex; flex: 1; flex-direction: column; }
 
     .sidebar-heading {
@@ -74,10 +77,6 @@
       font-size: 15px;
       font-weight: 550;
     }
-    .folder-toggle { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border: 0; border-radius: 6px; background: transparent; text-align: left; }
-    .folder-toggle:hover { background: #ffffff94; }
-    .folder-chevron { width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
-    .folder-toggle[aria-expanded="false"] .folder-chevron { transform: rotate(-45deg); }
     .new-board {
       min-height: 30px;
       padding: 3px 9px;
@@ -128,6 +127,34 @@
       font-weight: 650;
     }
     .board-link[aria-current]::before { background: #233750; }
+    .board-avatar { display: none; }
+    .is-sidebar-collapsed .board-list { gap: 6px; }
+    .is-sidebar-collapsed .board-link {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 36px;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .is-sidebar-collapsed .board-link::before, .is-sidebar-collapsed .board-link-title { display: none; }
+    .is-sidebar-collapsed .board-avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dce7ee;
+      color: #344654;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1;
+    }
+    .is-sidebar-collapsed .board-link:hover .board-avatar { background: #cadce8; }
+    .is-sidebar-collapsed .board-link[aria-current] .board-avatar { background: #233750; color: #fff; }
     .cloud-controls { margin-top: auto; padding: 18px 3px 0; }
     .cloud-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
     .cloud-action {
@@ -163,6 +190,12 @@
       border-radius: 7px;
     }
     .cloud-dialog .editor-buttons { margin-top: 15px; }
+    .social-sign-in { display: grid; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .social-sign-in .secondary { width: 100%; border-color: var(--line); color: var(--ink); }
+    .cloud-mode-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; }
+    .cloud-mode-actions button { padding: 4px 0; border: 0; background: transparent; color: #345d9e; font-size: 13px; }
+    .cloud-mode-actions button:hover { text-decoration: underline; }
+    .cloud-notice { color: #3a664e; margin: 8px 0 0; font-size: 13px; }
     .cloud-error { color: #9c3543; margin: 8px 0 0; font-size: 13px; }
 
     .board-frame {
@@ -402,8 +435,10 @@
       background: #fff;
       box-shadow: 0 3px 8px rgb(22 28 34 / 10%);
     }
+    .card[data-task] { cursor: grab; touch-action: none; user-select: none; }
     .card:hover, .card:focus-within { border-color: var(--edge); }
     .card.is-dragging { opacity: .36; }
+    .board.is-dragging { scroll-snap-type: none; }
     .card.is-before::before, .card.is-after::after {
       content: "";
       position: absolute;
@@ -413,28 +448,6 @@
       pointer-events: none;
     }
     .card.is-after::after { inset: auto 0 -5px; }
-    .card-grip {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 14px;
-      border-radius: 10px 0 0 10px;
-      cursor: grab;
-      touch-action: none;
-    }
-    .card-grip::before {
-      content: "";
-      position: absolute;
-      top: 16px;
-      left: 4px;
-      width: 8px;
-      height: 12px;
-      opacity: 0;
-      background: radial-gradient(circle, #777380 1px, transparent 1.5px) 0 0 / 4px 4px;
-      pointer-events: none;
-    }
-    .card:hover .card-grip::before { opacity: .72; }
     .drag-preview {
       position: fixed;
       z-index: 4;
@@ -447,9 +460,6 @@
       pointer-events: none;
       box-shadow: 0 8px 20px #26233326;
     }
-    @media (pointer: coarse) {
-      .card-grip { display: none; }
-    }
     .card-text {
       display: block;
       width: 100%;
@@ -461,6 +471,7 @@
       border: 0;
       border-radius: 10px;
       background: transparent;
+      cursor: inherit;
     }
     .card-title { display: block; font-size: 15px; font-weight: 620; }
     @media (pointer: coarse) { .card-text { padding-left: 13px; } }
@@ -574,6 +585,7 @@
       }
       .sidebar, .is-sidebar-collapsed .sidebar { padding: 0 2px; }
       .sidebar-top { margin-bottom: 4px; }
+      .is-sidebar-collapsed .sidebar-top { margin-bottom: 4px; }
       .is-sidebar-collapsed .brand { display: block; }
       .sidebar-heading { margin-bottom: 2px; }
       .board-list { display: flex; gap: 5px; overflow-x: auto; padding: 4px 2px; }
@@ -602,11 +614,7 @@
       </div>
       <div class="sidebar-content" id="sidebar-content">
         <div class="sidebar-heading">
-          <h2 id="boards-heading">
-            <button class="folder-toggle" id="folder-toggle" type="button" aria-expanded="true" aria-controls="board-list">
-              <span class="folder-chevron" aria-hidden="true"></span>Доски
-            </button>
-          </h2>
+          <h2 id="boards-heading">Доски</h2>
           <button class="new-board" id="new-board" type="button" aria-label="New — новая доска">New</button>
         </div>
         <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
@@ -655,14 +663,24 @@
     <label class="view-setting">Описания задач <input type="checkbox" role="switch" data-view="showDescriptions"></label>
   </dialog>
   <dialog class="cloud-dialog" id="cloud-dialog" aria-labelledby="cloud-heading">
+    <h2 id="cloud-heading">Вход в «Листок»</h2>
+    <div class="social-sign-in" id="social-sign-in" hidden>
+      <button class="secondary" type="button" data-provider="google" hidden>Войти через Google</button>
+      <button class="secondary" type="button" data-provider="apple" hidden>Войти через Apple</button>
+    </div>
     <form id="cloud-form">
-      <h2 id="cloud-heading">Вход в «Листок»</h2>
-      <label>Почта <input name="email" type="email" autocomplete="username" required></label>
-      <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+      <label id="cloud-email-field">Почта <input name="email" type="email" autocomplete="username" required></label>
+      <label id="cloud-password-field"><span id="cloud-password-label">Пароль</span> <input name="password" type="password" autocomplete="current-password" required></label>
       <p class="cloud-error" id="cloud-login-error" role="alert" hidden></p>
+      <p class="cloud-notice" id="cloud-notice" role="status" hidden></p>
       <div class="editor-buttons">
         <button class="primary" type="submit">Войти</button>
         <button class="secondary" id="cloud-cancel" type="button">Отмена</button>
+      </div>
+      <div class="cloud-mode-actions">
+        <button type="button" data-auth-mode="register">Создать аккаунт</button>
+        <button type="button" data-auth-mode="recover">Забыл пароль</button>
+        <button type="button" data-auth-mode="login" hidden>Назад ко входу</button>
       </div>
     </form>
   </dialog>
@@ -688,7 +706,6 @@
     const workspace = document.querySelector(".workspace");
     const board = document.querySelector("#board");
     const boardList = document.querySelector("#board-list");
-    const folderToggle = document.querySelector("#folder-toggle");
     const sidebarToggle = document.querySelector("#sidebar-toggle");
     const settingsButton = document.querySelector("#board-settings");
     const settingsPanel = document.querySelector("#settings-panel");
@@ -709,6 +726,7 @@
     let view = {};
     let editor = null;
     let drag = null;
+    let suppressDragClick = false;
     let cloud = null;
     let cloudOwner = null;
 
@@ -820,7 +838,13 @@
       boardTitle.textContent = current.title;
       const items = boards.map(item => {
         const row = element("li");
-        const button = element("button", "board-link", item.title);
+        const button = element("button", "board-link");
+        const initial = item.title.normalize("NFC").match(/\p{L}\p{M}*/u)?.[0] ?? "•";
+        const avatar = element("span", "board-avatar", initial.toUpperCase());
+        avatar.setAttribute("aria-hidden", "true");
+        button.append(avatar, element("span", "board-link-title", item.title));
+        button.setAttribute("aria-label", item.title);
+        button.title = item.title;
         if (item.id === activeBoardId) button.setAttribute("aria-current", "true");
         button.addEventListener("click", () => {
           if (item.id === activeBoardId) return;
@@ -914,8 +938,6 @@
     function makeCard(task) {
       const card = element("article", "card");
       card.dataset.task = task.id;
-      const grip = element("span", "card-grip");
-      grip.setAttribute("aria-hidden", "true");
 
       const text = element("button", "card-text");
       text.setAttribute("aria-label", `Редактировать задачу «${task.title}»`);
@@ -953,7 +975,7 @@
       });
       menu.append(remove);
       actions.append(trigger, menu);
-      card.append(text, grip, actions);
+      card.append(text, actions);
       return card;
     }
 
@@ -1080,19 +1102,18 @@
     function endDrag() {
       clearDropMark();
       drag.source.classList.remove("is-dragging");
+      board.classList.remove("is-dragging");
       drag.preview?.remove();
       drag = null;
     }
 
     board.addEventListener("pointerdown", event => {
-      const grip = event.target.closest(".card-grip");
-      if (!grip || editor || drag || event.button !== 0) return;
-      event.preventDefault();
-      closeActions();
-      grip.setPointerCapture(event.pointerId);
+      suppressDragClick = false;
+      const source = event.target.closest(".card[data-task]");
+      if (!source || event.target.closest(".card-actions") || editor || drag || event.button !== 0 || !event.isPrimary) return;
       drag = {
         pointerId: event.pointerId,
-        source: grip.closest(".card"),
+        source,
         startX: event.clientX,
         startY: event.clientY,
         preview: null,
@@ -1104,13 +1125,17 @@
 
     function trackDrag(event) {
       if (!drag.preview) {
-        if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
-        const title = drag.source.querySelector(".card-title").textContent;
-        drag.preview = element("div", "card drag-preview", title);
+        const threshold = event.pointerType === "touch" ? 8 : 5;
+        if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < threshold) return;
+        closeActions();
+        drag.source.setPointerCapture(event.pointerId);
+        const content = drag.source.querySelector(view.showTitles === false ? ".card-description" : ".card-title");
+        drag.preview = element("div", "card drag-preview", content?.getClientRects().length ? content.textContent : "");
         drag.preview.setAttribute("aria-hidden", "true");
         drag.preview.style.width = `${drag.source.offsetWidth}px`;
         document.body.append(drag.preview);
         drag.source.classList.add("is-dragging");
+        board.classList.add("is-dragging");
       }
       drag.preview.style.left = `${event.clientX + 12}px`;
       drag.preview.style.top = `${event.clientY + 10}px`;
@@ -1131,20 +1156,36 @@
       if (target !== drag.source) target?.classList.add(after ? "is-after" : "is-before");
     }
 
-    board.addEventListener("pointermove", event => {
-      if (drag?.pointerId === event.pointerId) trackDrag(event);
+    window.addEventListener("pointermove", event => {
+      if (drag?.pointerId !== event.pointerId) return;
+      if (drag.preview) {
+        const edge = board.getBoundingClientRect();
+        if (event.clientX >= edge.left && event.clientX < edge.left + 35) board.scrollLeft -= 12;
+        if (event.clientX <= edge.right && event.clientX > edge.right - 35) board.scrollLeft += 12;
+      }
+      trackDrag(event);
     });
 
-    board.addEventListener("pointerup", event => {
+    window.addEventListener("pointerup", event => {
       if (drag?.pointerId !== event.pointerId) return;
-      trackDrag(event);
+      suppressDragClick = Boolean(drag.preview);
+      if (suppressDragClick) trackDrag(event);
       const { source, lane, target, after } = drag;
       endDrag();
       if (lane) moveTask(source.dataset.task, lane.dataset.status, target?.dataset.task, after);
     });
-    board.addEventListener("lostpointercapture", event => {
+    window.addEventListener("pointercancel", event => {
       if (drag?.pointerId === event.pointerId) endDrag();
     });
+    board.addEventListener("lostpointercapture", event => {
+      if (drag?.pointerId === event.pointerId && event.target === drag.source) endDrag();
+    });
+    board.addEventListener("click", event => {
+      if (!suppressDragClick || event.detail === 0) return;
+      suppressDragClick = false;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+    }, true);
 
     document.addEventListener("click", event => {
       if (!event.target.closest(".card-actions")) closeActions();
@@ -1195,12 +1236,6 @@
       }
     });
 
-    function showBoardFolder(open) {
-      folderToggle.setAttribute("aria-expanded", String(open));
-      boardList.hidden = !open;
-    }
-
-    folderToggle.addEventListener("click", () => showBoardFolder(boardList.hidden));
     sidebarToggle.addEventListener("click", () => {
       const collapsed = workspace.classList.toggle("is-sidebar-collapsed");
       sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
@@ -1218,7 +1253,6 @@
       setting.addEventListener("change", () => saveView(setting.dataset.view, setting.checked));
     }
     document.querySelector("#new-board").addEventListener("click", () => {
-      showBoardFolder(true);
       const id = createId();
       updateBoards(list => {
         const names = new Set(list.map(item => item.title));
@@ -1310,12 +1344,27 @@
       const reload = document.querySelector("#cloud-reload");
       const status = document.querySelector("#cloud-status");
       const dialog = document.querySelector("#cloud-dialog");
+      const loginHeading = document.querySelector("#cloud-heading");
       const form = document.querySelector("#cloud-form");
+      const emailInput = form.elements.email;
+      const passwordInput = form.elements.password;
+      const emailField = document.querySelector("#cloud-email-field");
+      const passwordField = document.querySelector("#cloud-password-field");
+      const passwordLabel = document.querySelector("#cloud-password-label");
+      const modeButtons = [...form.querySelectorAll("[data-auth-mode]")];
+      const social = document.querySelector("#social-sign-in");
+      const providerButtons = [...social.querySelectorAll("[data-provider]")];
       const loginError = document.querySelector("#cloud-login-error");
+      const loginNotice = document.querySelector("#cloud-notice");
       const submit = form.querySelector("[type=submit]");
       const cancel = document.querySelector("#cloud-cancel");
       const boardFrame = document.querySelector(".board-frame");
       const newBoard = document.querySelector("#new-board");
+      const callbackUrl = new URL(window.location.href);
+      const callbackFragment = new URLSearchParams(callbackUrl.hash.slice(1));
+      const returnedFromAuth = callbackUrl.searchParams.has("code") || callbackUrl.searchParams.has("error") ||
+        callbackFragment.has("error");
+      const redirectTo = new URL("./", callbackUrl).href;
       controls.hidden = false;
       login.disabled = true;
 
@@ -1332,6 +1381,15 @@
       let legacy = [];
       let checking = false;
       let generation = 0;
+      let loginMode = "login";
+      let recoveryUser = null;
+      let enabledProviders = [];
+      const authModes = {
+        login: ["Вход в «Листок»", "Войти"],
+        register: ["Новый аккаунт", "Зарегистрироваться"],
+        recover: ["Восстановление пароля", "Отправить ссылку"],
+        newPassword: ["Новый пароль", "Сохранить пароль"],
+      };
 
       function showStatus(state = "") {
         login.hidden = Boolean(cloudOwner);
@@ -1404,43 +1462,162 @@
       }
       login.disabled = false;
 
-      client.auth.onAuthStateChange((_event, session) => {
-        setTimeout(() => { void enterAccount(session?.user.id ?? null); }, 0);
+      client.auth.onAuthStateChange((event, session) => {
+        setTimeout(() => {
+          if (event === "PASSWORD_RECOVERY" && session) {
+            recoveryUser = session.user.id;
+            openLogin("newPassword");
+            return;
+          }
+          if (recoveryUser) return;
+          void enterAccount(session?.user.id ?? null);
+          if (event === "INITIAL_SESSION" && returnedFromAuth && !session) {
+            const cleanUrl = new URL(window.location.href);
+            for (const key of ["code", "error", "error_code", "error_description"]) cleanUrl.searchParams.delete(key);
+            if (callbackFragment.has("error")) cleanUrl.hash = "";
+            history.replaceState(history.state, "", cleanUrl);
+            showStatus("Не удалось войти по ссылке. Открой её в том же браузере или запроси новую.");
+          }
+        }, 0);
       });
+
+      function renderProviders() {
+        social.hidden = loginMode !== "login" || enabledProviders.length === 0;
+        for (const button of providerButtons) button.hidden = !enabledProviders.includes(button.dataset.provider);
+      }
+
+      function openLogin(mode) {
+        loginMode = mode;
+        const [heading, buttonText] = authModes[mode];
+        loginHeading.textContent = heading;
+        submit.textContent = buttonText;
+        emailField.hidden = emailInput.disabled = mode === "newPassword";
+        passwordField.hidden = passwordInput.disabled = mode === "recover";
+        passwordLabel.textContent = mode === "newPassword" ? "Новый пароль" : "Пароль";
+        passwordInput.autocomplete = mode === "login" ? "current-password" : "new-password";
+        passwordInput.minLength = mode === "register" || mode === "newPassword" ? 8 : 0;
+        passwordInput.placeholder = passwordInput.minLength ? "Не менее 8 символов" : "";
+        passwordInput.value = "";
+        loginError.hidden = loginNotice.hidden = true;
+        for (const button of modeButtons) {
+          const back = button.dataset.authMode === "login";
+          button.hidden = mode === "newPassword" || (mode === "login" ? back : !back);
+        }
+        renderProviders();
+        if (!dialog.open) dialog.showModal();
+        (emailInput.disabled ? passwordInput : emailInput).focus();
+      }
+
       login.addEventListener("click", () => {
         if (editor || !renameForm.hidden) {
           showStatus("Сохрани или отмени правку перед входом.");
           return;
         }
-        loginError.hidden = true;
-        dialog.showModal();
-        form.elements.email.focus();
+        openLogin("login");
+        void module.enabledSocialProviders(cloudConfig).then(providers => {
+          enabledProviders = providers;
+          renderProviders();
+        }).catch(() => {});
       });
-      cancel.addEventListener("click", () => dialog.close());
+      for (const button of modeButtons) {
+        button.addEventListener("click", () => openLogin(button.dataset.authMode));
+      }
+      function setLoginBusy(busy) {
+        submit.disabled = cancel.disabled = busy;
+        for (const button of [...providerButtons, ...modeButtons]) button.disabled = busy;
+      }
+      function showLoginError(message) {
+        loginError.textContent = message;
+        loginError.hidden = false;
+      }
+      for (const button of providerButtons) {
+        button.addEventListener("click", async () => {
+          setLoginBusy(true);
+          loginError.hidden = true;
+          try {
+            const { error } = await client.auth.signInWithOAuth({
+              provider: button.dataset.provider,
+              options: { redirectTo },
+            });
+            if (error) throw error;
+          } catch {
+            showLoginError("Не удалось открыть вход через провайдера. Попробуй ещё раз.");
+            setLoginBusy(false);
+          }
+        });
+      }
+      async function cancelLogin() {
+        if (recoveryUser) {
+          setLoginBusy(true);
+          try {
+            const { error } = await client.auth.signOut({ scope: "local" });
+            if (error) throw error;
+            recoveryUser = null;
+            await enterAccount(null);
+          } catch {
+            showLoginError("Не удалось завершить восстановление. Повтори попытку.");
+            return;
+          } finally {
+            setLoginBusy(false);
+          }
+        }
+        dialog.close();
+      }
+      cancel.addEventListener("click", () => { void cancelLogin(); });
       dialog.addEventListener("cancel", event => {
-        if (submit.disabled) event.preventDefault();
+        if (submit.disabled || recoveryUser) {
+          event.preventDefault();
+          if (!submit.disabled) void cancelLogin();
+        }
       });
-      dialog.addEventListener("close", () => { form.elements.password.value = ""; });
+      dialog.addEventListener("close", () => { passwordInput.value = ""; });
       form.addEventListener("submit", async event => {
         event.preventDefault();
-        submit.disabled = true;
-        cancel.disabled = true;
-        loginError.hidden = true;
+        if (submit.disabled) return;
+        setLoginBusy(true);
+        loginError.hidden = loginNotice.hidden = true;
+        const mode = loginMode;
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
         try {
-          const { error } = await client.auth.signInWithPassword({
-            email: form.elements.email.value.trim(),
-            password: form.elements.password.value,
-          });
-          if (error) throw error;
+          let result;
+          if (mode === "register") {
+            result = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+          } else if (mode === "recover") {
+            result = await client.auth.resetPasswordForEmail(email, { redirectTo });
+          } else if (mode === "newPassword") {
+            if (!recoveryUser) throw new Error("Recovery session expired");
+            result = await client.auth.updateUser({ password });
+          } else {
+            result = await client.auth.signInWithPassword({ email, password });
+          }
+          if (result.error) throw result.error;
+          if (mode === "recover" || (mode === "register" && !result.data?.session)) {
+            loginNotice.textContent = mode === "recover"
+              ? "Если аккаунт существует, письмо со ссылкой придёт на эту почту."
+              : "Проверь почту и подтверди регистрацию. Открой ссылку в этом браузере.";
+            loginNotice.hidden = false;
+            return;
+          }
+          if (mode === "newPassword") {
+            const user = recoveryUser;
+            recoveryUser = null;
+            await enterAccount(user);
+            announcement.textContent = "Новый пароль сохранён.";
+          }
           form.reset();
           dialog.close();
         } catch {
-          loginError.textContent = "Не удалось войти. Проверь почту, пароль и соединение.";
-          loginError.hidden = false;
+          const errors = {
+            login: "Не удалось войти. Проверь почту, пароль и соединение.",
+            register: "Не удалось зарегистрироваться. Проверь адрес и попробуй позже.",
+            recover: "Не удалось отправить письмо. Проверь адрес и попробуй позже.",
+            newPassword: "Не удалось сохранить пароль. Попробуй другой пароль или запроси новую ссылку.",
+          };
+          showLoginError(errors[mode]);
         } finally {
-          form.elements.password.value = "";
-          submit.disabled = false;
-          cancel.disabled = false;
+          passwordInput.value = "";
+          setLoginBusy(false);
         }
       });
       logout.addEventListener("click", async () => {
