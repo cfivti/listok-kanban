@@ -26,7 +26,8 @@
 }
 
 :where(html[data-theme="glass"]) .workspace {
-  grid-template-columns: clamp(180px, 17vw, 226px) minmax(0, 1fr);
+  --sidebar-width: clamp(180px, 17vw, 226px);
+  --sidebar-collapsed-width: 48px;
   gap: 10px;
   min-height: calc(100vh - 2 * clamp(16px, 3.8vw, 60px));
   min-height: calc(100svh - 2 * clamp(16px, 3.8vw, 60px));
@@ -41,7 +42,6 @@
   backdrop-filter: blur(22px) saturate(84%);
 }
 
-:where(html[data-theme="glass"]) .workspace.is-sidebar-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
 :where(html[data-theme="glass"]) .sidebar { padding: 15px 11px 12px 12px; }
 :where(html[data-theme="glass"]) .is-sidebar-collapsed .sidebar { padding-inline: 7px; }
 :where(html[data-theme="glass"]) .sidebar-top { margin-bottom: 34px; }
@@ -181,7 +181,7 @@
 @media (max-width: 695px) {
   :where(html[data-theme="glass"]) body { padding: 10px; }
   :where(html[data-theme="glass"]) body::before { background-size: cover; background-position: center; }
-  :where(html[data-theme="glass"]) .workspace, :where(html[data-theme="glass"]) .workspace.is-sidebar-collapsed {
+  :where(html[data-theme="glass"]) .workspace {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     min-height: calc(100svh - 20px);
@@ -190,13 +190,11 @@
   }
   :where(html[data-theme="glass"]) .sidebar, :where(html[data-theme="glass"]) .is-sidebar-collapsed .sidebar { padding: 5px 5px 2px; }
   :where(html[data-theme="glass"]) .sidebar-top, :where(html[data-theme="glass"]) .is-sidebar-collapsed .sidebar-top { margin-bottom: 6px; }
-  :where(html[data-theme="glass"]) .is-sidebar-collapsed .brand { display: flex; }
   :where(html[data-theme="glass"]) .brand { font-size: 20px; }
   :where(html[data-theme="glass"]) .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
   :where(html[data-theme="glass"]) .sidebar-heading { margin-bottom: 0; }
   :where(html[data-theme="glass"]) .board-list { padding: 4px 1px; }
   :where(html[data-theme="glass"]) .board-link { min-height: 36px; white-space: nowrap; }
-  :where(html[data-theme="glass"]) .board-link-title { overflow: hidden; text-overflow: ellipsis; }
   :where(html[data-theme="glass"]) .board-frame { padding: 8px; }
   :where(html[data-theme="glass"]) .page-heading { min-height: 64px; padding: 8px 10px; }
   :where(html[data-theme="glass"]) .board { margin-top: 8px; }

@@ -32,8 +32,13 @@
     }
 
     .workspace {
+      --sidebar-width: clamp(208px, 18.6vw, 357px);
+      --sidebar-collapsed-width: 54px;
+      --sidebar-duration: 260ms;
+      --sidebar-fade: 160ms;
+      --sidebar-ease: cubic-bezier(.25, .75, .25, 1);
       display: grid;
-      grid-template-columns: clamp(208px, 18.6vw, 357px) minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: stretch;
       min-height: 100vh;
       padding: 14px 10px 12px 0;
@@ -43,10 +48,30 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      width: var(--sidebar-width);
       padding: 14px 22px 10px 18px;
+      overflow-x: clip;
+      transition: width var(--sidebar-duration) var(--sidebar-ease), padding-inline var(--sidebar-duration) var(--sidebar-ease);
     }
-    .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 34px; }
-    .brand { font-size: 21px; font-weight: 500; letter-spacing: -.045em; }
+    .sidebar-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 34px;
+      transition: margin-bottom var(--sidebar-duration) var(--sidebar-ease);
+    }
+    .brand {
+      position: absolute;
+      inset-inline-start: 0;
+      max-width: max(0px, calc(100% - 42px));
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -.045em;
+      transition: opacity var(--sidebar-fade);
+    }
     .brand-mark { display: none; }
     .icon-button {
       display: grid;
@@ -62,13 +87,18 @@
     .icon-button:hover { background: #ffffffa6; }
     .sidebar-icon { width: 17px; height: 17px; border: 1.6px solid; border-radius: 4px; position: relative; }
     .sidebar-icon::before { content: ""; position: absolute; inset: 0 auto 0 5px; width: 1.5px; background: currentColor; }
-    .workspace.is-sidebar-collapsed { grid-template-columns: 54px minmax(0, 1fr); }
-    .is-sidebar-collapsed .sidebar { padding-inline: 10px; }
-    .is-sidebar-collapsed .brand,
-    .is-sidebar-collapsed .sidebar-heading,
-    .is-sidebar-collapsed .cloud-controls { display: none; }
+    .is-sidebar-collapsed .sidebar { width: var(--sidebar-collapsed-width); padding-inline: 10px; }
+    .is-sidebar-collapsed .brand { opacity: 0; }
     .is-sidebar-collapsed .sidebar-top { margin-bottom: 16px; }
     .sidebar-content { display: flex; flex: 1; flex-direction: column; }
+    .sidebar-fold {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows var(--sidebar-duration) var(--sidebar-ease), opacity var(--sidebar-fade);
+    }
+    .sidebar-fold-clip { min-height: 0; overflow: clip; overflow-clip-margin: 5px; }
+    .sidebar-footer { margin-top: auto; }
+    .is-sidebar-collapsed .sidebar-fold { grid-template-rows: 0fr; opacity: 0; }
 
     .sidebar-heading {
       display: flex;
@@ -96,12 +126,15 @@
     .new-board:hover { background: #fff; border-color: #bacdd9; }
     .board-list {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 4px;
       list-style: none;
       margin: 0;
       padding: 0;
+      transition: gap var(--sidebar-duration) var(--sidebar-ease);
     }
     .board-link {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 9px;
@@ -114,8 +147,13 @@
       color: #25292d;
       text-align: left;
       font-size: 15px;
-      overflow-wrap: anywhere;
+      transition: min-height var(--sidebar-duration) var(--sidebar-ease),
+        padding var(--sidebar-duration) var(--sidebar-ease),
+        border-color var(--sidebar-fade), background-color var(--sidebar-fade),
+        box-shadow var(--sidebar-fade);
     }
+    .board-link-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board-link::before, .board-link-title { transition: opacity var(--sidebar-fade); }
     .board-link::before {
       content: "";
       width: 13px;
@@ -133,35 +171,41 @@
       font-weight: 500;
     }
     .board-link[aria-current]::before { background: #233750; }
-    .board-avatar { display: none; }
-    .is-sidebar-collapsed .board-list { gap: 6px; }
-    .is-sidebar-collapsed .board-link {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 36px;
-      min-height: 0;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-    .is-sidebar-collapsed .board-link::before, .is-sidebar-collapsed .board-link-title { display: none; }
-    .is-sidebar-collapsed .board-avatar {
+    .board-avatar {
+      position: absolute;
+      inset: 50% auto auto 50%;
       display: grid;
       place-items: center;
       width: 32px;
       height: 32px;
+      transform: translate(-50%, -50%) scale(.82);
+      opacity: 0;
       border-radius: 50%;
       background: #dce7ee;
       color: #344654;
       font-size: 15px;
       font-weight: 500;
       line-height: 1;
+      pointer-events: none;
+      transition: opacity var(--sidebar-fade), transform var(--sidebar-fade) var(--sidebar-ease);
+    }
+    .is-sidebar-collapsed .board-list { gap: 6px; }
+    .is-sidebar-collapsed .board-link {
+      min-height: 36px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+    .is-sidebar-collapsed .board-link::before, .is-sidebar-collapsed .board-link-title { opacity: 0; }
+    .is-sidebar-collapsed .board-avatar {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      transition-delay: calc(var(--sidebar-duration) / 5);
     }
     .is-sidebar-collapsed .board-link:hover .board-avatar { background: #cadce8; }
     .is-sidebar-collapsed .board-link[aria-current] .board-avatar { background: #233750; color: #fff; }
-    .cloud-controls { margin-top: auto; padding: 18px 3px 0; }
+    .cloud-controls { padding: 18px 3px 0; }
     .cloud-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
     .cloud-action {
       min-height: 32px;
@@ -737,19 +781,23 @@
     [hidden] { display: none !important; }
 
     @media (max-width: 695px) {
-      .workspace, .workspace.is-sidebar-collapsed {
+      .workspace {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto 1fr;
         gap: 8px;
         padding: 10px;
       }
-      .sidebar, .is-sidebar-collapsed .sidebar { padding: 0 2px; }
-      .sidebar-top { margin-bottom: 4px; }
-      .is-sidebar-collapsed .sidebar-top { margin-bottom: 4px; }
-      .is-sidebar-collapsed .brand { display: block; }
+      .sidebar, .is-sidebar-collapsed .sidebar { width: 100%; padding: 0 2px; }
+      .sidebar-top, .is-sidebar-collapsed .sidebar-top { margin-bottom: 4px; }
+      .is-sidebar-collapsed .brand { opacity: 1; }
       .sidebar-heading { margin-bottom: 2px; }
       .board-list { display: flex; gap: 5px; overflow-x: auto; padding: 4px 2px; }
-      .board-list li { flex: 0 0 auto; max-width: 75%; }
+      .board-list li {
+        flex: 0 0 auto;
+        max-width: 75%;
+        transition: max-width var(--sidebar-duration) var(--sidebar-ease);
+      }
+      .is-sidebar-collapsed .board-list li { max-width: 34px; }
       .board-link { min-height: 36px; font-size: 14px; }
       .cloud-controls { padding-top: 4px; }
       .board-frame { min-height: 0; padding: 12px; }
@@ -767,9 +815,12 @@
     @media (max-width: 350px) {
       h1 { font-size: 21px; }
     }
-    @media (prefers-reduced-motion: reduce) { .lane { transition: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .workspace { --sidebar-duration: 0ms; --sidebar-fade: 0ms; }
+      .lane { transition: none; }
+    }
   </style>
-  <link rel="stylesheet" href="./glass.css?v=2">
+  <link rel="stylesheet" href="./glass.css?v=3">
 </head>
 <body>
   <div class="workspace">
@@ -781,21 +832,29 @@
         </button>
       </div>
       <div class="sidebar-content" id="sidebar-content">
-        <div class="sidebar-heading">
-          <h2 id="boards-heading">Доски</h2>
-          <button class="new-board" id="new-board" type="button" aria-label="New — новая доска">New</button>
+        <div class="sidebar-fold">
+          <div class="sidebar-fold-clip">
+            <div class="sidebar-heading">
+              <h2 id="boards-heading">Доски</h2>
+              <button class="new-board" id="new-board" type="button" aria-label="New — новая доска">New</button>
+            </div>
+          </div>
         </div>
         <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
-        <section class="cloud-controls" id="cloud-controls" aria-label="Синхронизация" hidden>
-          <div class="cloud-actions">
-            <button class="cloud-action" id="cloud-login" type="button">Войти</button>
-            <button class="cloud-action" id="cloud-logout" type="button" hidden>Выйти</button>
-            <button class="cloud-action" id="cloud-import" type="button" hidden>Перенести локальные доски</button>
-            <button class="cloud-action" id="cloud-retry" type="button" hidden>Повторить</button>
-            <button class="cloud-action" id="cloud-reload" type="button" hidden>Загрузить облачную версию</button>
+        <div class="sidebar-fold sidebar-footer">
+          <div class="sidebar-fold-clip">
+            <section class="cloud-controls" id="cloud-controls" aria-label="Синхронизация" hidden>
+              <div class="cloud-actions">
+                <button class="cloud-action" id="cloud-login" type="button">Войти</button>
+                <button class="cloud-action" id="cloud-logout" type="button" hidden>Выйти</button>
+                <button class="cloud-action" id="cloud-import" type="button" hidden>Перенести локальные доски</button>
+                <button class="cloud-action" id="cloud-retry" type="button" hidden>Повторить</button>
+                <button class="cloud-action" id="cloud-reload" type="button" hidden>Загрузить облачную версию</button>
+              </div>
+              <p class="cloud-status" id="cloud-status" role="status" hidden></p>
+            </section>
           </div>
-          <p class="cloud-status" id="cloud-status" role="status" hidden></p>
-        </section>
+        </div>
       </div>
     </aside>
     <main class="board-frame">
@@ -908,6 +967,7 @@
     const zoomIn = document.querySelector("#zoom-in");
     const boardList = document.querySelector("#board-list");
     const sidebarToggle = document.querySelector("#sidebar-toggle");
+    const sidebarFolds = document.querySelectorAll(".sidebar-fold");
     const settingsButton = document.querySelector("#board-settings");
     const settingsPanel = document.querySelector("#settings-panel");
     const viewSettings = [...settingsPanel.querySelectorAll("[data-view]")];
@@ -1476,6 +1536,7 @@
 
     sidebarToggle.addEventListener("click", () => {
       const collapsed = workspace.classList.toggle("is-sidebar-collapsed");
+      for (const fold of sidebarFolds) fold.inert = collapsed;
       sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
       sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть сайдбар" : "Свернуть сайдбар");
     });
