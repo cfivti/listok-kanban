@@ -54,6 +54,9 @@ export function normalizeDocument(value) {
   const view = Object.fromEntries(viewFields.flatMap(key =>
     typeof value.view?.[key] === "boolean" ? [[key, value.view[key]]] : []
   ));
+  if (value.view?.theme === "classic" || value.view?.theme === "glass") {
+    view.theme = value.view.theme;
+  }
   return {
     boards: value.boards.map(board => {
       const id = uniqueId(board, boardIds);

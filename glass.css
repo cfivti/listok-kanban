@@ -1,0 +1,204 @@
+:root[data-theme="glass"] {
+  --ink: #242b24;
+  --muted: #545d51;
+  --line: rgb(47 63 46 / 15%);
+  --focus: #32614b;
+  color: var(--ink);
+  background: #a1a889;
+}
+
+:where(html[data-theme="glass"]) body {
+  min-height: 100vh;
+  min-height: 100svh;
+  isolation: isolate;
+  padding: clamp(16px, 3.8vw, 60px);
+}
+
+:where(html[data-theme="glass"]) body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-color: #a1a889;
+  background-image: linear-gradient(140deg, rgb(255 249 223 / 20%), transparent 48%, rgb(20 44 33 / 18%)), url("./listok-glass-background.jpg");
+  background-size: cover, 100% 112%;
+  background-position: center, center 44%;
+}
+
+:where(html[data-theme="glass"]) .workspace {
+  grid-template-columns: clamp(180px, 17vw, 226px) minmax(0, 1fr);
+  gap: 10px;
+  min-height: calc(100vh - 2 * clamp(16px, 3.8vw, 60px));
+  min-height: calc(100svh - 2 * clamp(16px, 3.8vw, 60px));
+  max-width: 1512px;
+  padding: 10px;
+  margin: 0 auto;
+  border: 1px solid rgb(255 255 247 / 73%);
+  border-radius: 24px;
+  background: linear-gradient(148deg, rgb(250 249 232 / 60%), rgb(239 241 224 / 32%));
+  box-shadow: 0 18px 60px rgb(25 43 25 / 23%), inset 0 1px 0 rgb(255 255 249 / 45%);
+  -webkit-backdrop-filter: blur(22px) saturate(84%);
+  backdrop-filter: blur(22px) saturate(84%);
+}
+
+:where(html[data-theme="glass"]) .workspace.is-sidebar-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
+:where(html[data-theme="glass"]) .sidebar { padding: 15px 11px 12px 12px; }
+:where(html[data-theme="glass"]) .is-sidebar-collapsed .sidebar { padding-inline: 7px; }
+:where(html[data-theme="glass"]) .sidebar-top { margin-bottom: 34px; }
+:where(html[data-theme="glass"]) .brand { display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 500; line-height: 1; }
+:where(html[data-theme="glass"]) .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: #344d3c;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+:where(html[data-theme="glass"]) .brand-mark::before {
+  content: "";
+  width: 12px;
+  height: 17px;
+  border: 1.5px solid #f1f0de;
+  border-radius: 90% 15% 90% 20%;
+  transform: rotate(26deg);
+}
+:where(html[data-theme="glass"]) .sidebar-heading { margin: 0 0 9px; padding: 0 2px 0 4px; }
+:where(html[data-theme="glass"]) .sidebar-heading h2 { color: #4e584a; font-size: 13px; font-weight: 500; }
+:where(html[data-theme="glass"]) .new-board {
+  min-height: 30px;
+  padding: 3px 9px;
+  border-color: rgb(255 255 245 / 61%);
+  border-radius: 8px;
+  background: rgb(252 252 242 / 33%);
+  color: #303e2e;
+}
+:where(html[data-theme="glass"]) .new-board:hover { border-color: #fafbf1; background: rgb(253 254 246 / 72%); }
+:where(html[data-theme="glass"]) .board-list { gap: 4px; }
+:where(html[data-theme="glass"]) .board-link { min-height: 41px; padding: 7px 10px; border-radius: 9px; color: #30392d; font-size: 14px; }
+:where(html[data-theme="glass"]) .board-link::before { width: 8px; height: 8px; margin-inline: 2px; background: #778373; }
+:where(html[data-theme="glass"]) .board-link:hover { background: rgb(252 253 242 / 44%); }
+:where(html[data-theme="glass"]) .board-link[aria-current] {
+  border-color: rgb(255 255 247 / 73%);
+  background: rgb(252 252 243 / 63%);
+  box-shadow: 0 2px 7px rgb(48 68 47 / 8%);
+  color: #243126;
+}
+:where(html[data-theme="glass"]) .board-link[aria-current]::before { background: #46654e; }
+:where(html[data-theme="glass"]) .is-sidebar-collapsed .board-avatar { background: rgb(247 250 237 / 58%); color: #34503c; }
+:where(html[data-theme="glass"]) .is-sidebar-collapsed .board-link:hover .board-avatar { background: #edf1df; }
+:where(html[data-theme="glass"]) .is-sidebar-collapsed .board-link[aria-current] .board-avatar { background: #344d3c; }
+
+:where(html[data-theme="glass"]) .board-frame {
+  min-height: 0;
+  padding: 14px;
+  border-color: rgb(255 255 248 / 78%);
+  border-radius: 16px;
+  background: linear-gradient(146deg, rgb(252 251 244 / 58%), rgb(234 240 221 / 27%));
+  box-shadow: 0 3px 14px rgb(28 48 26 / 11%), inset 0 1px 0 rgb(255 255 251 / 47%);
+}
+:where(html[data-theme="glass"]) .page-heading {
+  min-height: clamp(68px, 7vw, 98px);
+  padding: 12px 15px 12px 16px;
+  border-color: rgb(255 255 249 / 76%);
+  border-radius: 12px;
+  background: rgb(255 254 245 / 40%);
+}
+:where(html[data-theme="glass"]) h1 { font-size: clamp(25px, 3.2vw, 42px); font-weight: 500; letter-spacing: -.055em; }
+:where(html[data-theme="glass"]) .settings-trigger { width: 38px; height: 38px; border: 1px solid rgb(255 255 248 / 76%); border-radius: 10px; background: rgb(251 252 243 / 48%); }
+:where(html[data-theme="glass"]) .settings-icon::after { background: #f4f5e9; }
+:where(html[data-theme="glass"]) .rename-board { color: #4e6250; }
+:where(html[data-theme="glass"]) .settings-trigger:hover, :where(html[data-theme="glass"]) .rename-board:hover { background: rgb(255 255 247 / 85%); }
+
+:where(html[data-theme="glass"]) .board {
+  gap: 10px;
+  grid-auto-columns: minmax(159px, 1fr);
+  scrollbar-color: #899581 transparent;
+}
+:where(html[data-theme="glass"]) .lane {
+  --accent: #635642;
+  --dot: #ac9674;
+  --tint: #efe8db;
+  --edge: #b8aa93;
+  min-height: 360px;
+  border-color: rgb(255 255 250 / 60%);
+  border-width: 1px;
+  border-radius: 12px;
+  padding: 0 8px 10px;
+  background: linear-gradient(180deg, rgb(249 250 239 / 56%), rgb(248 250 237 / 30%));
+  box-shadow: inset 0 1px 0 rgb(255 255 248 / 30%);
+}
+:where(html[data-theme="glass"]) .lane[data-status="doing"] { --accent: #34566c; --dot: #6f96a9; --tint: #e9f0ee; --edge: #91a9b0; }
+:where(html[data-theme="glass"]) .lane[data-status="done"] { --accent: #3b6249; --dot: #75967c; --tint: #eaf1e5; --edge: #a0b39a; }
+:where(html[data-theme="glass"]) .lane[data-status="ideas"] {
+  --accent: #5b5267;
+  --dot: #9d8ca8;
+  --tint: #ede8ed;
+  --edge: #b2a6b5;
+  padding-top: 0;
+  border: 1px dashed rgb(70 78 68 / 39%);
+  background: rgb(239 244 231 / 24%);
+}
+:where(html[data-theme="glass"]) .lane-head {
+  gap: 9px;
+  min-height: 48px;
+  margin: 0 -8px 8px;
+  padding: 0 10px;
+  border-color: rgb(59 70 53 / 14%);
+}
+:where(html[data-theme="glass"]) .lane h2 { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
+:where(html[data-theme="glass"]) .lane h2::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+:where(html[data-theme="glass"]) .cards { gap: 7px; }
+:where(html[data-theme="glass"]) .card, :where(html[data-theme="glass"]) .editor, :where(html[data-theme="glass"]) .drag-preview {
+  color: var(--ink);
+  border: 1px solid rgb(255 255 249 / 82%);
+  border-radius: 9px;
+  background: rgb(255 255 247 / 84%);
+  box-shadow: 0 2px 7px rgb(34 53 33 / 9%);
+}
+:where(html[data-theme="glass"]) .card-text { padding: 13px 25px 13px 11px; }
+:where(html[data-theme="glass"]) .card-title { font-size: 14px; }
+:where(html[data-theme="glass"]) .card-description { margin-top: 4px; font-size: 12px; line-height: 1.45; }
+:where(html[data-theme="glass"]) .card-actions { top: 7px; right: 4px; }
+:where(html[data-theme="glass"]) .card-actions summary { width: 24px; height: 26px; }
+:where(html[data-theme="glass"]) .add-card { margin-top: 7px; color: var(--accent); }
+:where(html[data-theme="glass"]) .cards:empty + .add-card { background: rgb(250 252 242 / 32%); }
+:where(html[data-theme="glass"]) .primary { background: #344d3c; }
+:where(html[data-theme="glass"]) .primary:hover { background: #44624e; }
+:where(html[data-theme="glass"]) .action-list { background: #f8f9f0; }
+:where(html[data-theme="glass"]) .settings-panel { background: rgb(245 248 233 / 90%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+:where(html[data-theme="glass"]) .settings-panel::backdrop { background: rgb(25 43 25 / 27%); }
+:where(html[data-theme="glass"]) .view-setting input:checked { border-color: #46654e; background: #46654e; }
+:where(html[data-theme="glass"]) .theme-select { border-color: rgb(65 84 65 / 35%); background: #fafbf2; color: var(--ink); }
+:where(html[data-theme="glass"]) .cloud-action, :where(html[data-theme="glass"]) .cloud-status { color: #2e412f; }
+:where(html[data-theme="glass"]) .cloud-action:hover { background: rgb(252 253 242 / 44%); }
+
+@media (max-width: 695px) {
+  :where(html[data-theme="glass"]) body { padding: 10px; }
+  :where(html[data-theme="glass"]) body::before { background-size: cover; background-position: center; }
+  :where(html[data-theme="glass"]) .workspace, :where(html[data-theme="glass"]) .workspace.is-sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    min-height: calc(100svh - 20px);
+    padding: 7px;
+    border-radius: 20px;
+  }
+  :where(html[data-theme="glass"]) .sidebar, :where(html[data-theme="glass"]) .is-sidebar-collapsed .sidebar { padding: 5px 5px 2px; }
+  :where(html[data-theme="glass"]) .sidebar-top, :where(html[data-theme="glass"]) .is-sidebar-collapsed .sidebar-top { margin-bottom: 6px; }
+  :where(html[data-theme="glass"]) .is-sidebar-collapsed .brand { display: flex; }
+  :where(html[data-theme="glass"]) .brand { font-size: 20px; }
+  :where(html[data-theme="glass"]) .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+  :where(html[data-theme="glass"]) .sidebar-heading { margin-bottom: 0; }
+  :where(html[data-theme="glass"]) .board-list { padding: 4px 1px; }
+  :where(html[data-theme="glass"]) .board-link { min-height: 36px; white-space: nowrap; }
+  :where(html[data-theme="glass"]) .board-link-title { overflow: hidden; text-overflow: ellipsis; }
+  :where(html[data-theme="glass"]) .board-frame { padding: 8px; }
+  :where(html[data-theme="glass"]) .page-heading { min-height: 64px; padding: 8px 10px; }
+  :where(html[data-theme="glass"]) .board { grid-auto-columns: minmax(210px, 82%); gap: 8px; margin-top: 8px; }
+  :where(html[data-theme="glass"]) .lane { min-height: 318px; }
+}
+@media (forced-colors: active) {
+  :where(html[data-theme="glass"]) .workspace, :where(html[data-theme="glass"]) .board-frame, :where(html[data-theme="glass"]) .page-heading, :where(html[data-theme="glass"]) .lane, :where(html[data-theme="glass"]) .card, :where(html[data-theme="glass"]) .editor, :where(html[data-theme="glass"]) .settings-panel { border: 1px solid CanvasText; }
+  :where(html[data-theme="glass"]) .board-link[aria-current], :where(html[data-theme="glass"]) .view-setting input:checked { outline: 1px solid Highlight; }
+}

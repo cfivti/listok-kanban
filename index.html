@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf5fa">
   <title>Листок — личная канбан-доска</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap">
   <style>
     :root {
       color-scheme: light;
-      font: 15px/1.45 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font: 15px/1.45 Inter, system-ui, sans-serif;
+      font-synthesis: none;
       color: #171819;
       background: #f0f0f0;
       --ink: #171819;
@@ -19,9 +23,10 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; min-width: 280px; }
-    button, input, textarea { font: inherit; }
+    button, input, textarea, select { font: inherit; }
+    h1, h2, strong, b { font-weight: 500; }
     button { color: inherit; cursor: pointer; }
-    button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+    button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 3px;
     }
@@ -41,7 +46,8 @@
       padding: 14px 22px 10px 18px;
     }
     .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 34px; }
-    .brand { font-size: 21px; font-weight: 660; letter-spacing: -.045em; }
+    .brand { font-size: 21px; font-weight: 500; letter-spacing: -.045em; }
+    .brand-mark { display: none; }
     .icon-button {
       display: grid;
       place-items: center;
@@ -75,7 +81,7 @@
       margin: 0;
       color: #616971;
       font-size: 15px;
-      font-weight: 550;
+      font-weight: 500;
     }
     .new-board {
       min-height: 30px;
@@ -85,7 +91,7 @@
       border: 1px solid #d5e2ea;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 650;
+      font-weight: 500;
     }
     .new-board:hover { background: #fff; border-color: #bacdd9; }
     .board-list {
@@ -124,7 +130,7 @@
       background: #fff;
       border-color: #dce7ee;
       box-shadow: 0 1px 3px #162c4210;
-      font-weight: 650;
+      font-weight: 500;
     }
     .board-link[aria-current]::before { background: #233750; }
     .board-avatar { display: none; }
@@ -150,7 +156,7 @@
       background: #dce7ee;
       color: #344654;
       font-size: 15px;
-      font-weight: 650;
+      font-weight: 500;
       line-height: 1;
     }
     .is-sidebar-collapsed .board-link:hover .board-avatar { background: #cadce8; }
@@ -166,7 +172,7 @@
       color: #283e52;
       text-align: left;
       font-size: 13px;
-      font-weight: 650;
+      font-weight: 500;
     }
     .cloud-action:hover { background: #ffffffa6; }
     .cloud-status { margin: 5px 5px 0; color: #536371; font-size: 12px; }
@@ -206,7 +212,7 @@
       max-width: 240px;
       margin: 0;
       font-size: clamp(26px, 5.7vw, 34px);
-      font-weight: 720;
+      font-weight: 500;
       letter-spacing: -.047em;
       line-height: 1.1;
       text-wrap: balance;
@@ -280,7 +286,9 @@
       border-radius: 999px;
       background: #fff;
       color: #1f1f1f;
-      font: 550 14px/20px "Google Sans", "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
     }
     .social-sign-in .secondary:hover:not(:disabled) { background: #f8faff; }
     .social-sign-in img { width: 18px; height: 18px; object-fit: contain; }
@@ -288,7 +296,7 @@
     .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #eeece9; }
     .cloud-mode-actions { display: grid; justify-items: center; gap: 2px; margin-top: 6px; color: #5a5753; text-align: center; font-size: 13px; }
     .cloud-mode-actions p { margin: 0; }
-    .cloud-mode-actions button { padding: 4px 0; border: 0; background: transparent; color: #282321; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+    .cloud-mode-actions button { padding: 4px 0; border: 0; background: transparent; color: #282321; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
     .cloud-mode-actions button:hover { color: #9f4937; }
     .cloud-notice { color: #3a664e; margin: 2px 4px 0; font-size: 13px; }
     .cloud-error { color: #9c3543; margin: 2px 4px 0; font-size: 13px; }
@@ -326,7 +334,7 @@
       font-size: clamp(21px, 2vw, 28px);
       line-height: 1.2;
       letter-spacing: -.045em;
-      font-weight: 700;
+      font-weight: 500;
     }
     .rename-board {
       display: grid;
@@ -372,7 +380,7 @@
       border-radius: 8px;
       background: #fff;
       color: var(--ink);
-      font-weight: 650;
+      font-weight: 500;
     }
     .rename-form button { min-height: 34px; padding: 6px 9px; }
     .settings-trigger { color: #20272d; }
@@ -417,6 +425,17 @@
       border-top: 1px solid var(--line);
       cursor: pointer;
     }
+    .theme-select {
+      min-width: 0;
+      min-height: 38px;
+      max-width: 60%;
+      padding: 6px 8px;
+      border: 1px solid #acbac5;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 16px;
+    }
     .view-setting input {
       appearance: none;
       position: relative;
@@ -450,7 +469,7 @@
       border: 1px solid transparent;
       border-radius: 9px;
       font-size: 13px;
-      font-weight: 650;
+      font-weight: 500;
     }
     .primary { color: #fff; background: #292831; }
     .primary:hover { background: #45424e; }
@@ -523,7 +542,7 @@
       padding: 0 16px;
       border-bottom: 1px solid var(--edge);
     }
-    .lane h2 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
+    .lane h2 { font-size: 18px; font-weight: 500; margin: 0; letter-spacing: -.02em; }
     .board.without-headings .lane-head { min-height: 0; padding: 0; border: 0; }
     .board.without-headings .lane-head h2 { position: absolute; z-index: -1; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .cards { display: grid; gap: 9px; }
@@ -556,7 +575,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       font-size: 14px;
-      font-weight: 650;
+      font-weight: 500;
       pointer-events: none;
       box-shadow: 0 8px 20px #26233326;
     }
@@ -573,7 +592,7 @@
       background: transparent;
       cursor: inherit;
     }
-    .card-title { display: block; font-size: 15px; font-weight: 620; }
+    .card-title { display: block; font-size: 15px; font-weight: 500; }
     @media (pointer: coarse) { .card-text { padding-left: 13px; } }
     .card-description { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
     .board.without-titles .card-title, .board.without-descriptions .card-description { display: none; }
@@ -594,7 +613,7 @@
       cursor: pointer;
       color: #6a6774;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 500;
       line-height: 1;
     }
     .card-actions summary::-webkit-details-marker { display: none; }
@@ -637,7 +656,7 @@
       background: transparent;
       color: var(--accent);
       font-size: 13px;
-      font-weight: 640;
+      font-weight: 500;
     }
     .add-card:hover { border-color: var(--edge); background: var(--tint); }
     .cards:empty + .add-card {
@@ -658,7 +677,7 @@
       color: var(--ink);
       background: #fff;
     }
-    .editor input { font-weight: 650; }
+    .editor input { font-weight: 500; }
     .editor textarea { margin-top: 7px; min-height: 66px; resize: vertical; font-size: 13px; }
     .editor input::placeholder, .editor textarea::placeholder { color: #73717d; }
     .editor-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
@@ -705,12 +724,13 @@
     }
     @media (prefers-reduced-motion: reduce) { .lane { transition: none; } }
   </style>
+  <link rel="stylesheet" href="./glass.css">
 </head>
 <body>
   <div class="workspace">
     <aside class="sidebar" aria-label="Панель досок">
       <div class="sidebar-top">
-        <span class="brand">plan.ru</span>
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>plan.ru</span>
         <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Свернуть сайдбар" aria-expanded="true" aria-controls="sidebar-content">
           <span class="sidebar-icon" aria-hidden="true"></span>
         </button>
@@ -760,6 +780,12 @@
       <h2 id="settings-heading">Настройки вида</h2>
       <button class="icon-button" id="close-settings" type="button" aria-label="Закрыть настройки">×</button>
     </div>
+    <label class="view-setting">Оформление
+      <select class="theme-select" id="theme-select">
+        <option value="classic">Классическое</option>
+        <option value="glass">Матовое стекло</option>
+      </select>
+    </label>
     <label class="view-setting">Колонка «Идеи» <input type="checkbox" role="switch" data-view="showIdeas"></label>
     <label class="view-setting">Заголовки колонок <input type="checkbox" role="switch" data-view="showHeadings"></label>
     <label class="view-setting">Названия задач <input type="checkbox" role="switch" data-view="showTitles"></label>
@@ -822,6 +848,8 @@
     const settingsButton = document.querySelector("#board-settings");
     const settingsPanel = document.querySelector("#settings-panel");
     const viewSettings = [...settingsPanel.querySelectorAll("[data-view]")];
+    const themeSelect = document.querySelector("#theme-select");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
     const boardName = document.querySelector("#board-name");
     const boardTitle = document.querySelector("#board-title");
     const renameButton = document.querySelector("#rename-board");
@@ -979,6 +1007,10 @@
     }
 
     function renderView() {
+      const theme = view.theme === "glass" ? "glass" : "classic";
+      document.documentElement.dataset.theme = theme;
+      themeSelect.value = theme;
+      themeColor.content = theme === "glass" ? "#a1a889" : "#edf5fa";
       board.classList.toggle("without-headings", view.showHeadings === false);
       board.classList.toggle("without-titles", view.showTitles === false);
       board.classList.toggle("without-descriptions", view.showDescriptions === false);
@@ -986,9 +1018,9 @@
       for (const setting of viewSettings) setting.checked = view[setting.dataset.view] !== false;
     }
 
-    function saveView(key, enabled) {
+    function saveView(key, value) {
       if (!cloud) loadView();
-      view = { ...view, [key]: enabled };
+      view = { ...view, [key]: value };
       if (cloud) void cloud.enqueue({ ...cloud.document, view });
       else writeStorage(viewKey, JSON.stringify(view));
       render();
@@ -1361,6 +1393,7 @@
         settingsPanel.close();
       }
     });
+    themeSelect.addEventListener("change", () => saveView("theme", themeSelect.value));
     for (const setting of viewSettings) {
       setting.addEventListener("change", () => saveView(setting.dataset.view, setting.checked));
     }
@@ -1574,7 +1607,7 @@
       }
 
       try {
-        module = await import("./cloud.mjs");
+        module = await import("./cloud.mjs?v=2");
         client = await module.createCloudClient(cloudConfig);
       } catch {
         showStatus("Облако сейчас недоступно.");
