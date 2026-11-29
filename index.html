@@ -9,12 +9,12 @@
     :root {
       color-scheme: light;
       font: 15px/1.45 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-      color: #24252b;
-      background: #edf5fa;
-      --ink: #24252b;
-      --muted: #656873;
-      --line: #e7e8eb;
-      --focus: #6a54a6;
+      color: #171819;
+      background: #f0f0f0;
+      --ink: #171819;
+      --muted: #697078;
+      --line: #e5e6e8;
+      --focus: #3868c8;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -28,48 +28,56 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
-      align-items: start;
-      gap: 12px;
+      grid-template-columns: clamp(208px, 18.6vw, 357px) minmax(0, 1fr);
+      align-items: stretch;
       min-height: 100vh;
-      padding: 12px 12px 12px 0;
-      background: linear-gradient(110deg, #eaf5fb, #f0f7fb 55%, #f7fafb);
+      padding: 14px 10px 12px 0;
+      background: linear-gradient(125deg, #f5fafc 0%, #eaf5fb 23%, #f0f0f0 75%);
     }
-    .sidebar { min-width: 0; padding: 17px 4px 20px 16px; }
-    .brand {
+    .sidebar {
       display: flex;
-      align-items: center;
-      width: max-content;
-      margin: 0 0 24px 6px;
+      flex-direction: column;
+      min-width: 0;
+      padding: 14px 22px 10px 18px;
     }
-    .brand-mark {
+    .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 34px; }
+    .brand { font-size: 21px; font-weight: 660; letter-spacing: -.045em; }
+    .icon-button {
       display: grid;
-      place-content: center;
-      grid-auto-flow: column;
-      align-items: start;
-      gap: 2px;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: #112653;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
     }
-    .brand-mark i { width: 3px; border-radius: 2px; background: #f6f1ff; height: 10px; }
-    .brand-mark i:nth-child(2) { background: #dfcdf8; height: 14px; }
-    .brand-mark i:nth-child(3) { background: #bce3d3; height: 8px; }
+    .icon-button:hover { background: #ffffffa6; }
+    .sidebar-icon { width: 17px; height: 17px; border: 1.6px solid; border-radius: 4px; position: relative; }
+    .sidebar-icon::before { content: ""; position: absolute; inset: 0 auto 0 5px; width: 1.5px; background: currentColor; }
+    .workspace.is-sidebar-collapsed { grid-template-columns: 54px minmax(0, 1fr); }
+    .is-sidebar-collapsed .sidebar { padding-inline: 10px; }
+    .is-sidebar-collapsed .brand, .is-sidebar-collapsed .sidebar-content { display: none; }
+    .sidebar-content { display: flex; flex: 1; flex-direction: column; }
 
     .sidebar-heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin: 0 5px 8px 8px;
+      gap: 8px;
+      margin: 0 0 8px;
     }
     .sidebar-heading h2 {
       margin: 0;
-      color: #536371;
-      font-size: 13px;
-      font-weight: 650;
+      color: #616971;
+      font-size: 15px;
+      font-weight: 550;
     }
+    .folder-toggle { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border: 0; border-radius: 6px; background: transparent; text-align: left; }
+    .folder-toggle:hover { background: #ffffff94; }
+    .folder-chevron { width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+    .folder-toggle[aria-expanded="false"] .folder-chevron { transform: rotate(-45deg); }
     .new-board {
       min-height: 30px;
       padding: 3px 9px;
@@ -83,7 +91,7 @@
     .new-board:hover { background: #fff; border-color: #bacdd9; }
     .board-list {
       display: grid;
-      gap: 3px;
+      gap: 4px;
       list-style: none;
       margin: 0;
       padding: 0;
@@ -93,23 +101,23 @@
       align-items: center;
       gap: 9px;
       width: 100%;
-      min-height: 35px;
-      padding: 6px 9px;
+      min-height: 44px;
+      padding: 8px 12px;
       border: 1px solid transparent;
       border-radius: 9px;
       background: transparent;
-      color: #344654;
+      color: #25292d;
       text-align: left;
-      font-size: 13px;
+      font-size: 15px;
       overflow-wrap: anywhere;
     }
     .board-link::before {
       content: "";
-      width: 7px;
-      height: 7px;
+      width: 13px;
+      height: 13px;
       flex: 0 0 auto;
       border-radius: 50%;
-      background: #8496a3;
+      background: #737c84;
     }
     .board-link:hover { background: #ffffff99; }
     .board-link[aria-current] {
@@ -120,22 +128,69 @@
       font-weight: 650;
     }
     .board-link[aria-current]::before { background: #233750; }
+    .cloud-controls { margin-top: auto; padding: 18px 3px 0; }
+    .cloud-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+    .cloud-action {
+      min-height: 32px;
+      padding: 4px 7px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #283e52;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .cloud-action:hover { background: #ffffffa6; }
+    .cloud-status { margin: 5px 5px 0; color: #536371; font-size: 12px; }
+    .cloud-dialog {
+      width: min(390px, calc(100% - 32px));
+      padding: 21px;
+      border: 1px solid #dee6ed;
+      border-radius: 16px;
+      box-shadow: 0 3px 16px rgb(23 43 62 / 16%);
+      color: var(--ink);
+    }
+    .cloud-dialog::backdrop { background: rgb(24 38 53 / 32%); }
+    .cloud-dialog h2 { margin: 0 0 14px; font-size: 19px; }
+    .cloud-dialog label { display: block; margin-top: 10px; font-size: 13px; }
+    .cloud-dialog input {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px;
+      border: 1px solid #cfdce6;
+      border-radius: 7px;
+    }
+    .cloud-dialog .editor-buttons { margin-top: 15px; }
+    .cloud-error { color: #9c3543; margin: 8px 0 0; font-size: 13px; }
 
     .board-frame {
       min-width: 0;
-      min-height: calc(100vh - 24px);
-      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 26px);
+      padding: 12px;
       background: #fff;
-      border: 1px solid #e8eff3;
+      border: 1px solid #eceeef;
       border-radius: 16px;
-      box-shadow: 0 3px 10px rgb(23 43 62 / 16%);
+      box-shadow: 0 4px 10px rgb(20 28 37 / 16%);
     }
-    .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; }
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      min-height: 70px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
     .board-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
     h1 {
       margin: 0;
       overflow-wrap: anywhere;
-      font-size: clamp(23px, 3vw, 32px);
+      font-size: clamp(21px, 2vw, 28px);
       line-height: 1.2;
       letter-spacing: -.045em;
       font-weight: 700;
@@ -187,7 +242,70 @@
       font-weight: 650;
     }
     .rename-form button { min-height: 34px; padding: 6px 9px; }
-    .page-heading > .primary { flex: 0 0 auto; }
+    .settings-trigger { color: #20272d; }
+    .settings-trigger:hover { background: #edf3f7; }
+    .settings-icon {
+      position: relative;
+      width: 19px;
+      height: 19px;
+      background: currentColor;
+      clip-path: polygon(40% 0, 60% 0, 65% 16%, 72% 20%, 88% 15%, 100% 35%, 88% 47%, 88% 53%, 100% 65%, 88% 85%, 72% 80%, 65% 84%, 60% 100%, 40% 100%, 35% 84%, 28% 80%, 12% 85%, 0 65%, 12% 53%, 12% 47%, 0 35%, 12% 15%, 28% 20%, 35% 16%);
+    }
+    .settings-icon::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
+    .settings-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(360px, calc(100% - 24px));
+      max-width: 100%;
+      height: 100%;
+      max-height: 100%;
+      margin: 0;
+      padding: 22px;
+      overflow-y: auto;
+      border: 0;
+      border-left: 1px solid var(--line);
+      border-radius: 16px 0 0 16px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: -8px 0 28px #22344720;
+    }
+    .settings-panel::backdrop { background: rgb(19 27 34 / 23%); }
+    .settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .settings-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+    .settings-heading button { font-size: 26px; line-height: 1; }
+    .settings-heading button:hover { background: #edf3f7; }
+    .view-setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 50px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .view-setting input {
+      appearance: none;
+      position: relative;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 22px;
+      margin: 0;
+      border: 1px solid #89919b;
+      border-radius: 15px;
+      background: #dbe0e5;
+      cursor: pointer;
+    }
+    .view-setting input:checked { border-color: #3868c8; background: #3868c8; }
+    .view-setting input::after {
+      content: "";
+      position: absolute;
+      inset: 2px auto 2px 2px;
+      width: 16px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .view-setting input:checked::after { transform: translateX(16px); }
     @media (hover: none) { .rename-board { opacity: 1; } }
     .primary, .secondary {
       display: inline-flex;
@@ -218,65 +336,71 @@
 
     .board {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-columns: minmax(205px, 1fr);
+      grid-auto-flow: column;
+      flex: 1;
       gap: 12px;
-      margin-top: 20px;
+      margin: 12px -4px -4px;
+      padding: 0 4px 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
     }
     .lane {
-      --accent: #7956ae;
-      --dot: #ad8bd9;
-      --tint: #f5effb;
-      --edge: #dbc9ee;
-      --wash: #f8f6fa;
-      --lane-line: #f0edf3;
+      --accent: #63594c;
+      --dot: #c5b6a1;
+      --tint: #f3f0eb;
+      --edge: #ddd5c8;
       min-width: 0;
-      min-height: clamp(365px, calc(100vh - 140px), 900px);
-      padding: 13px;
-      border: 1px solid var(--lane-line);
-      border-radius: 14px;
-      background: var(--wash);
+      min-height: 330px;
+      padding: 0 9px 10px;
+      border: 1px solid #e9e9ea;
+      border-top: 4px solid var(--dot);
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: 0 3px 5px rgb(24 29 35 / 13%);
       transition: border-color .15s, background-color .15s;
     }
     .lane[data-status="doing"] {
-      --accent: #876319;
-      --dot: #e0ad4a;
-      --tint: #fdf4dd;
-      --edge: #e9d39f;
-      --wash: #faf8f3;
-      --lane-line: #f2efe7;
+      --accent: #3868c8;
+      --dot: #719bff;
+      --tint: #eaf1ff;
+      --edge: #c6d8ff;
     }
     .lane[data-status="done"] {
-      --accent: #386e58;
-      --dot: #73b495;
-      --tint: #e7f4ed;
-      --edge: #b9daca;
-      --wash: #f4f8f6;
-      --lane-line: #ecf2ee;
+      --accent: #48765e;
+      --dot: #9dc6ac;
+      --tint: #eaf3eb;
+      --edge: #c6decf;
+    }
+    .lane[data-status="ideas"] {
+      --accent: #656971;
+      --dot: #abb0b6;
+      --tint: #f3f4f5;
+      --edge: #dedfe2;
+      padding-top: 3px;
+      border: 1px dashed #b9bec3;
+      box-shadow: none;
     }
     .lane.is-over { border-color: var(--dot); background: var(--tint); }
-    .lane-head { display: flex; align-items: center; gap: 9px; min-height: 34px; margin: 0 3px 12px; }
-    .lane-dot { width: 5px; height: 18px; border-radius: 4px; background: var(--dot); }
-    .lane h2 { font-size: 15px; font-weight: 680; margin: 0; letter-spacing: -.017em; }
-    .count {
-      display: grid;
-      place-items: center;
-      min-width: 23px;
-      height: 22px;
-      padding: 0 5px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
-      background: var(--tint);
-      border-radius: 7px;
+    .lane-head {
+      display: flex;
+      align-items: center;
+      min-height: 54px;
+      margin: 0 -9px 10px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--edge);
     }
+    .lane h2 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
+    .board.without-headings .lane-head { min-height: 0; padding: 0; border: 0; }
+    .board.without-headings .lane-head h2 { position: absolute; z-index: -1; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .cards { display: grid; gap: 9px; }
     .card, .editor {
       position: relative;
       min-width: 0;
-      border: 1px solid #e9e7ec;
-      border-radius: 11px;
+      border: 1px solid #f0f0f1;
+      border-radius: 9px;
       background: #fff;
-      box-shadow: 0 2px 3px #302b3e08;
+      box-shadow: 0 3px 8px rgb(22 28 34 / 10%);
     }
     .card:hover, .card:focus-within { border-color: var(--edge); }
     .card.is-dragging { opacity: .36; }
@@ -294,7 +418,7 @@
       top: 0;
       bottom: 0;
       left: 0;
-      width: 25px;
+      width: 14px;
       border-radius: 10px 0 0 10px;
       cursor: grab;
       touch-action: none;
@@ -303,13 +427,14 @@
       content: "";
       position: absolute;
       top: 16px;
-      left: 8px;
+      left: 4px;
       width: 8px;
       height: 12px;
-      opacity: .7;
+      opacity: 0;
       background: radial-gradient(circle, #777380 1px, transparent 1.5px) 0 0 / 4px 4px;
       pointer-events: none;
     }
+    .card:hover .card-grip::before { opacity: .72; }
     .drag-preview {
       position: fixed;
       z-index: 4;
@@ -330,17 +455,23 @@
       width: 100%;
       min-height: 55px;
       margin: 0;
-      padding: 13px 41px 13px 25px;
+      padding: 13px 34px 13px 16px;
       overflow-wrap: anywhere;
       text-align: left;
       border: 0;
       border-radius: 10px;
       background: transparent;
     }
-    .card-title { display: block; font-size: 14px; font-weight: 650; }
+    .card-title { display: block; font-size: 15px; font-weight: 620; }
     @media (pointer: coarse) { .card-text { padding-left: 13px; } }
     .card-description { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+    .board.without-titles .card-title, .board.without-descriptions .card-description { display: none; }
+    .board.without-titles .card-description { margin-top: 0; }
     .card-actions { position: absolute; top: 10px; right: 8px; }
+    @media (hover: hover) {
+      .card-actions { opacity: 0; }
+      .card:hover .card-actions, .card:focus-within .card-actions, .card-actions[open] { opacity: 1; }
+    }
     .card-actions[open] { z-index: 2; }
     .card-actions summary {
       display: grid;
@@ -399,21 +530,12 @@
     }
     .add-card:hover { border-color: var(--edge); background: var(--tint); }
     .cards:empty + .add-card {
-      flex-direction: column;
-      gap: 8px;
-      min-height: 101px;
+      min-height: 45px;
       margin-top: 0;
       border-color: var(--edge);
-      background: var(--tint);
+      background: transparent;
     }
     .cards:empty + .add-card:hover { border-color: var(--accent); }
-    .cards:empty + .add-card .plus {
-      width: 27px;
-      height: 27px;
-      border-radius: 8px;
-      background: #ffffffa6;
-    }
-    .cards:empty + .add-card .plus::before, .cards:empty + .add-card .plus::after { inset: 13px 8px; }
 
     .editor { padding: 10px; border-color: var(--dot); }
     .editor input, .editor textarea {
@@ -443,46 +565,62 @@
     }
     [hidden] { display: none !important; }
 
-    @media (max-width: 940px) {
-      .workspace { grid-template-columns: 178px minmax(0, 1fr); gap: 8px; }
-      .sidebar { padding-left: 10px; }
-      .board-frame { padding: 15px; }
-      .board { gap: 7px; }
-      .lane { padding: 8px; }
-    }
     @media (max-width: 695px) {
-      .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 9px; padding: 10px; }
-      .sidebar { padding: 2px 1px; }
-      .brand { display: none; }
-      .sidebar-heading { margin: 0 1px 6px 3px; }
-      .board-list { display: flex; gap: 5px; overflow-x: auto; padding: 4px; }
+      .workspace, .workspace.is-sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 8px;
+        padding: 10px;
+      }
+      .sidebar, .is-sidebar-collapsed .sidebar { padding: 0 2px; }
+      .sidebar-top { margin-bottom: 4px; }
+      .is-sidebar-collapsed .brand { display: block; }
+      .sidebar-heading { margin-bottom: 2px; }
+      .board-list { display: flex; gap: 5px; overflow-x: auto; padding: 4px 2px; }
       .board-list li { flex: 0 0 auto; max-width: 75%; }
-      .board-link { min-height: 32px; }
+      .board-link { min-height: 36px; font-size: 14px; }
+      .cloud-controls { padding-top: 4px; }
       .board-frame { min-height: 0; padding: 12px; }
-      .page-heading { flex-wrap: wrap; }
-      .board { grid-template-columns: minmax(0, 1fr); margin-top: 14px; gap: 9px; }
-      .lane { min-height: 0; padding: 10px; border-radius: 11px; }
-      .lane-head { min-height: 28px; margin-bottom: 7px; }
-      .cards:empty + .add-card { flex-direction: row; min-height: 56px; }
+      .page-heading { flex-wrap: wrap; min-height: 60px; padding: 8px 10px; }
+      .board { grid-auto-columns: minmax(210px, 82%); gap: 9px; scroll-snap-type: x proximity; }
+      .lane { min-height: 270px; scroll-snap-align: start; }
     }
     @media (max-width: 350px) {
       h1 { font-size: 21px; }
-      .page-heading > .primary { padding-inline: 8px; gap: 4px; }
     }
     @media (prefers-reduced-motion: reduce) { .lane { transition: none; } }
   </style>
 </head>
 <body>
   <div class="workspace">
-    <aside class="sidebar" aria-labelledby="boards-heading">
-      <div class="brand" role="img" aria-label="Листок">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <aside class="sidebar" aria-label="Панель досок">
+      <div class="sidebar-top">
+        <span class="brand">plan.ru</span>
+        <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Свернуть сайдбар" aria-expanded="true" aria-controls="sidebar-content">
+          <span class="sidebar-icon" aria-hidden="true"></span>
+        </button>
       </div>
-      <div class="sidebar-heading">
-        <h2 id="boards-heading">Доски</h2>
-        <button class="new-board" id="new-board" type="button" aria-label="New — новая доска">New</button>
+      <div class="sidebar-content" id="sidebar-content">
+        <div class="sidebar-heading">
+          <h2 id="boards-heading">
+            <button class="folder-toggle" id="folder-toggle" type="button" aria-expanded="true" aria-controls="board-list">
+              <span class="folder-chevron" aria-hidden="true"></span>Доски
+            </button>
+          </h2>
+          <button class="new-board" id="new-board" type="button" aria-label="New — новая доска">New</button>
+        </div>
+        <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
+        <section class="cloud-controls" id="cloud-controls" aria-label="Синхронизация" hidden>
+          <div class="cloud-actions">
+            <button class="cloud-action" id="cloud-login" type="button">Войти</button>
+            <button class="cloud-action" id="cloud-logout" type="button" hidden>Выйти</button>
+            <button class="cloud-action" id="cloud-import" type="button" hidden>Перенести локальные доски</button>
+            <button class="cloud-action" id="cloud-retry" type="button" hidden>Повторить</button>
+            <button class="cloud-action" id="cloud-reload" type="button" hidden>Загрузить облачную версию</button>
+          </div>
+          <p class="cloud-status" id="cloud-status" role="status" hidden></p>
+        </section>
       </div>
-      <ul class="board-list" id="board-list"></ul>
     </aside>
     <main class="board-frame">
       <div class="page-heading">
@@ -497,27 +635,64 @@
           <button class="primary" type="submit">Сохранить</button>
           <button class="secondary" id="cancel-rename" type="button">Отмена</button>
         </form>
-        <button class="primary" id="new-task" type="button"><span class="plus" aria-hidden="true"></span>Новая задача</button>
+        <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="Настройки вида" aria-haspopup="dialog" aria-controls="settings-panel">
+          <span class="settings-icon" aria-hidden="true"></span>
+        </button>
       </div>
       <p class="storage-error" id="storage-error" role="alert" hidden>Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка.</p>
       <div class="board" id="board" role="region" aria-label="Канбан-доска"></div>
     </main>
     <div class="sr-only" aria-live="polite" id="announcement"></div>
   </div>
+  <dialog class="settings-panel" id="settings-panel" aria-labelledby="settings-heading">
+    <div class="settings-heading">
+      <h2 id="settings-heading">Настройки вида</h2>
+      <button class="icon-button" id="close-settings" type="button" aria-label="Закрыть настройки">×</button>
+    </div>
+    <label class="view-setting">Колонка «Идеи» <input type="checkbox" role="switch" data-view="showIdeas"></label>
+    <label class="view-setting">Заголовки колонок <input type="checkbox" role="switch" data-view="showHeadings"></label>
+    <label class="view-setting">Названия задач <input type="checkbox" role="switch" data-view="showTitles"></label>
+    <label class="view-setting">Описания задач <input type="checkbox" role="switch" data-view="showDescriptions"></label>
+  </dialog>
+  <dialog class="cloud-dialog" id="cloud-dialog" aria-labelledby="cloud-heading">
+    <form id="cloud-form">
+      <h2 id="cloud-heading">Вход в «Листок»</h2>
+      <label>Почта <input name="email" type="email" autocomplete="username" required></label>
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="cloud-error" id="cloud-login-error" role="alert" hidden></p>
+      <div class="editor-buttons">
+        <button class="primary" type="submit">Войти</button>
+        <button class="secondary" id="cloud-cancel" type="button">Отмена</button>
+      </div>
+    </form>
+  </dialog>
   <script>
     "use strict";
 
     const statuses = [
-      { id: "todo", title: "К выполнению", destination: "Вернуть к выполнению" },
-      { id: "doing", title: "В работе", destination: "Переместить в работу" },
-      { id: "done", title: "Готово", destination: "Отметить готовой" }
+      { id: "todo", title: "Задачи", destination: "Переместить в задачи" },
+      { id: "doing", title: "В процессе", destination: "Переместить в процесс" },
+      { id: "done", title: "Закрытые", destination: "Закрыть задачу" },
+      { id: "ideas", title: "Идеи", destination: "Переместить в идеи" },
     ];
     const storageKey = "listok-kanban-v1";
     const boardsKey = "listok-kanban-boards-v1";
     const selectionKey = "listok-kanban-selected-board";
+    const viewKey = "listok-kanban-view-v1";
+    const cloudConfig = Object.freeze({
+      url: "https://vuctxcpoamxnkiidpoos.supabase.co",
+      publishableKey: "sb_publishable_-gjwvzFdVhSVc0XnevKzEw_heX7W_G1",
+    });
+    const deviceIdKey = "listok-import-device-v1";
     const firstBoard = { id: "main", title: "Мои задачи" };
+    const workspace = document.querySelector(".workspace");
     const board = document.querySelector("#board");
     const boardList = document.querySelector("#board-list");
+    const folderToggle = document.querySelector("#folder-toggle");
+    const sidebarToggle = document.querySelector("#sidebar-toggle");
+    const settingsButton = document.querySelector("#board-settings");
+    const settingsPanel = document.querySelector("#settings-panel");
+    const viewSettings = [...settingsPanel.querySelectorAll("[data-view]")];
     const boardName = document.querySelector("#board-name");
     const boardTitle = document.querySelector("#board-title");
     const renameButton = document.querySelector("#rename-board");
@@ -531,8 +706,11 @@
     let boards = [firstBoard];
     let activeBoardId = firstBoard.id;
     let tasks = [];
+    let view = {};
     let editor = null;
     let drag = null;
+    let cloud = null;
+    let cloudOwner = null;
 
     function element(tag, className, text) {
       const node = document.createElement(tag);
@@ -592,10 +770,25 @@
     }
 
     function save() {
+      if (cloud) {
+        void cloud.enqueue({ ...cloud.document, boards: cloud.document.boards.map(item =>
+          item.id === activeBoardId ? { ...item, tasks } : item
+        ) });
+        return;
+      }
       writeStorage(taskKey(activeBoardId), JSON.stringify(tasks));
     }
 
     function updateBoards(change) {
+      if (cloud) {
+        const stored = new Map(cloud.document.boards.map(item => [item.id, item.tasks]));
+        boards = change(boards);
+        void cloud.enqueue({
+          ...cloud.document,
+          boards: boards.map(item => ({ ...item, tasks: stored.get(item.id) ?? [] })),
+        });
+        return;
+      }
       try {
         const latest = parseBoards(readStorage(boardsKey));
         if (!latest.some(item => item.id === activeBoardId)) {
@@ -610,6 +803,10 @@
     }
 
     function loadTasks() {
+      if (cloud) {
+        tasks = [...(cloud.document.boards.find(item => item.id === activeBoardId)?.tasks ?? [])];
+        return;
+      }
       tasks = [];
       try {
         tasks = parseTasks(readStorage(taskKey(activeBoardId)));
@@ -634,6 +831,31 @@
         return row;
       });
       boardList.replaceChildren(...items);
+    }
+
+    function loadView() {
+      try {
+        const saved = cloud ? cloud.document.view : JSON.parse(readStorage(viewKey));
+        view = saved && typeof saved === "object" ? saved : {};
+      } catch {
+        view = {};
+      }
+    }
+
+    function renderView() {
+      board.classList.toggle("without-headings", view.showHeadings === false);
+      board.classList.toggle("without-titles", view.showTitles === false);
+      board.classList.toggle("without-descriptions", view.showDescriptions === false);
+      lanes.get("ideas").section.hidden = view.showIdeas === false && editor?.status !== "ideas";
+      for (const setting of viewSettings) setting.checked = view[setting.dataset.view] !== false;
+    }
+
+    function saveView(key, enabled) {
+      if (!cloud) loadView();
+      view = { ...view, [key]: enabled };
+      if (cloud) void cloud.enqueue({ ...cloud.document, view });
+      else writeStorage(viewKey, JSON.stringify(view));
+      render();
     }
 
     function showRenameForm() {
@@ -662,7 +884,7 @@
       if (editor) draftTasks.set(activeBoardId, editor);
       else draftTasks.delete(activeBoardId);
       activeBoardId = id;
-      writeStorage(selectionKey, id);
+      writeStorage(activeSelectionKey(), id);
       loadTasks();
       editor = draftTasks.get(id) ?? null;
       reconcileDraft();
@@ -713,7 +935,7 @@
       const menu = element("div", "action-list");
 
       for (const status of statuses) {
-        if (status.id === task.status) continue;
+        if (status.id === task.status || (status.id === "ideas" && view.showIdeas === false)) continue;
         const move = element("button", "", status.destination);
         move.addEventListener("click", () => moveTask(task.id, status.id));
         menu.append(move);
@@ -810,13 +1032,13 @@
     }
 
     function render() {
+      renderView();
       for (const [status, lane] of lanes) {
         const items = tasks.filter(task => task.status === status);
         const nodes = items.map(task => editor?.id === task.id ? makeEditor() : makeCard(task));
         const startsHere = editor?.status === status && !editor.id;
         if (startsHere) nodes.push(makeEditor());
         lane.cards.replaceChildren(...nodes);
-        lane.count.textContent = items.length;
         lane.add.hidden = startsHere;
       }
     }
@@ -831,14 +1053,10 @@
       const lane = element("section", "lane");
       lane.dataset.status = status.id;
       const header = element("div", "lane-head");
-      const dot = element("span", "lane-dot");
-      dot.setAttribute("aria-hidden", "true");
       const heading = element("h2", "", status.title);
       heading.id = `heading-${status.id}`;
       lane.setAttribute("aria-labelledby", heading.id);
-      const count = element("span", "count", "0");
-      count.setAttribute("aria-hidden", "true");
-      header.append(dot, heading, count);
+      header.append(heading);
       const cards = element("div", "cards");
       const add = element("button", "add-card");
       add.setAttribute("aria-label", `Добавить задачу в колонку «${status.title}»`);
@@ -848,7 +1066,7 @@
       add.addEventListener("click", () => openEditor(status.id));
       lane.append(header, cards, add);
       board.append(lane);
-      lanes.set(status.id, { ...status, cards, count, add });
+      lanes.set(status.id, { ...status, section: lane, cards, add });
     }
 
     function clearDropMark() {
@@ -942,6 +1160,14 @@
     });
 
     window.addEventListener("storage", event => {
+      if (cloud) return;
+      if (event.key === viewKey || event.key === null) {
+        loadView();
+        if (event.key === viewKey) {
+          render();
+          return;
+        }
+      }
       const currentTaskKey = taskKey(activeBoardId);
       if (event.key === boardsKey || event.key === null) {
         try {
@@ -969,8 +1195,30 @@
       }
     });
 
-    document.querySelector("#new-task").addEventListener("click", () => openEditor("todo"));
+    function showBoardFolder(open) {
+      folderToggle.setAttribute("aria-expanded", String(open));
+      boardList.hidden = !open;
+    }
+
+    folderToggle.addEventListener("click", () => showBoardFolder(boardList.hidden));
+    sidebarToggle.addEventListener("click", () => {
+      const collapsed = workspace.classList.toggle("is-sidebar-collapsed");
+      sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+      sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть сайдбар" : "Свернуть сайдбар");
+    });
+
+    settingsButton.addEventListener("click", () => settingsPanel.showModal());
+    document.querySelector("#close-settings").addEventListener("click", () => settingsPanel.close());
+    settingsPanel.addEventListener("click", event => {
+      if (event.target === settingsPanel && event.clientX < settingsPanel.getBoundingClientRect().left) {
+        settingsPanel.close();
+      }
+    });
+    for (const setting of viewSettings) {
+      setting.addEventListener("change", () => saveView(setting.dataset.view, setting.checked));
+    }
     document.querySelector("#new-board").addEventListener("click", () => {
+      showBoardFolder(true);
       const id = createId();
       updateBoards(list => {
         const names = new Set(list.map(item => item.title));
@@ -1009,16 +1257,268 @@
       renameButton.focus();
       announcement.textContent = "Название доски сохранено.";
     });
-    try {
-      boards = parseBoards(readStorage(boardsKey));
-      const lastBoardId = readStorage(selectionKey);
-      if (boards.some(item => item.id === lastBoardId)) activeBoardId = lastBoardId;
-    } catch {
-      storageError.hidden = false;
+    function activeSelectionKey() {
+      return cloud ? `${selectionKey}:${cloudOwner}` : selectionKey;
     }
-    loadTasks();
-    renderBoardList();
-    render();
+
+    function refreshWorkspace(selection = null) {
+      if (cloud) boards = cloud.document.boards.map(({ id, title }) => ({ id, title }));
+      else {
+        try {
+          boards = parseBoards(readStorage(boardsKey));
+        } catch {
+          boards = [firstBoard];
+          storageError.hidden = false;
+        }
+      }
+      try {
+        selection ??= readStorage(activeSelectionKey());
+      } catch {
+        storageError.hidden = false;
+      }
+      activeBoardId = boards.find(item => item.id === selection)?.id ?? boards[0].id;
+      loadTasks();
+      loadView();
+      renderBoardList();
+      render();
+    }
+
+    function localBoardsForImport() {
+      const imported = parseBoards(readStorage(boardsKey)).map(item => ({
+        ...item,
+        tasks: parseTasks(readStorage(taskKey(item.id))),
+      }));
+      return imported.filter(item => imported.length > 1 || item.tasks.length || item.title !== firstBoard.title);
+    }
+
+    function leaveCloud() {
+      cloud?.close();
+      cloud = null;
+      if (drag) endDrag();
+      editor = null;
+      draftTasks.clear();
+      hideRenameForm();
+      refreshWorkspace();
+    }
+
+    async function enableCloud() {
+      const controls = document.querySelector("#cloud-controls");
+      const login = document.querySelector("#cloud-login");
+      const logout = document.querySelector("#cloud-logout");
+      const migrate = document.querySelector("#cloud-import");
+      const retry = document.querySelector("#cloud-retry");
+      const reload = document.querySelector("#cloud-reload");
+      const status = document.querySelector("#cloud-status");
+      const dialog = document.querySelector("#cloud-dialog");
+      const form = document.querySelector("#cloud-form");
+      const loginError = document.querySelector("#cloud-login-error");
+      const submit = form.querySelector("[type=submit]");
+      const cancel = document.querySelector("#cloud-cancel");
+      const boardFrame = document.querySelector(".board-frame");
+      const newBoard = document.querySelector("#new-board");
+      controls.hidden = false;
+      login.disabled = true;
+
+      const initial = { boards: [{ ...firstBoard, tasks: [] }] };
+      const messages = {
+        loading: "Загружаю облачные доски…",
+        ready: "Облако подключено",
+        saving: "Сохраняю в облаке…",
+        error: "Не удалось синхронизировать. Повтори попытку.",
+        conflict: "На другом устройстве есть правка. Изменения этой вкладки пока не сохранены.",
+      };
+      let client;
+      let module;
+      let legacy = [];
+      let checking = false;
+      let generation = 0;
+
+      function showStatus(state = "") {
+        login.hidden = Boolean(cloudOwner);
+        logout.hidden = !cloudOwner;
+        const sharedIds = new Set(cloud?.document.boards.map(item => item.id));
+        const deviceId = safeDeviceId();
+        migrate.hidden = !cloud || !legacy.some(item => !sharedIds.has(`local:${deviceId}:${item.id}`));
+        migrate.disabled = state !== "ready";
+        retry.hidden = state !== "error";
+        reload.hidden = state !== "conflict";
+        status.textContent = messages[state] ?? state;
+        status.hidden = !state;
+      }
+
+      function safeDeviceId() {
+        try {
+          return localStorage.getItem(deviceIdKey);
+        } catch {
+          return null;
+        }
+      }
+
+      async function enterAccount(ownerId, force = false) {
+        if (ownerId === cloudOwner && !force) return;
+        const token = ++generation;
+        leaveCloud();
+        cloudOwner = ownerId;
+        boardFrame.inert = boardList.inert = newBoard.disabled = Boolean(ownerId);
+        if (!ownerId) {
+          legacy = [];
+          showStatus();
+          return;
+        }
+        showStatus("loading");
+        const next = new module.WorkspaceSync(module.supabaseRepository(client, ownerId), initial, showStatus);
+        try {
+          await next.refresh(() => token === generation);
+          if (token !== generation) return;
+          try { legacy = localBoardsForImport(); } catch { legacy = []; }
+          cloud = next;
+          refreshWorkspace();
+          boardFrame.inert = boardList.inert = newBoard.disabled = false;
+          showStatus("ready");
+        } catch {
+          if (token === generation) showStatus("error");
+        }
+      }
+
+      async function refreshCloud() {
+        const current = cloud;
+        const idle = () => current === cloud && !editor && !drag && renameForm.hidden;
+        if (!current || checking || !idle() || current.pending) return;
+        checking = true;
+        try {
+          if (await current.refresh(idle)) refreshWorkspace(activeBoardId);
+          if (current === cloud && !current.pending) showStatus("ready");
+        } catch {
+          if (current === cloud && !current.pending) showStatus("error");
+        } finally {
+          checking = false;
+        }
+      }
+
+      try {
+        module = await import("./cloud.mjs");
+        client = await module.createCloudClient(cloudConfig);
+      } catch {
+        showStatus("Облако сейчас недоступно.");
+        return;
+      }
+      login.disabled = false;
+
+      client.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => { void enterAccount(session?.user.id ?? null); }, 0);
+      });
+      login.addEventListener("click", () => {
+        if (editor || !renameForm.hidden) {
+          showStatus("Сохрани или отмени правку перед входом.");
+          return;
+        }
+        loginError.hidden = true;
+        dialog.showModal();
+        form.elements.email.focus();
+      });
+      cancel.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("cancel", event => {
+        if (submit.disabled) event.preventDefault();
+      });
+      dialog.addEventListener("close", () => { form.elements.password.value = ""; });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        cancel.disabled = true;
+        loginError.hidden = true;
+        try {
+          const { error } = await client.auth.signInWithPassword({
+            email: form.elements.email.value.trim(),
+            password: form.elements.password.value,
+          });
+          if (error) throw error;
+          form.reset();
+          dialog.close();
+        } catch {
+          loginError.textContent = "Не удалось войти. Проверь почту, пароль и соединение.";
+          loginError.hidden = false;
+        } finally {
+          form.elements.password.value = "";
+          submit.disabled = false;
+          cancel.disabled = false;
+        }
+      });
+      logout.addEventListener("click", async () => {
+        const needsConfirmation = cloud?.pending || editor || !renameForm.hidden || draftTasks.size;
+        if (needsConfirmation && !confirm("Выйти? Несохранённые правки этой вкладки будут сброшены.")) return;
+        logout.disabled = true;
+        try {
+          const { error } = await client.auth.signOut({ scope: "local" });
+          if (error) throw error;
+        } catch {
+          showStatus("Не удалось выйти. Повтори попытку.");
+        } finally {
+          logout.disabled = false;
+        }
+      });
+      retry.addEventListener("click", () => {
+        if (cloud?.pending) void cloud.flush();
+        else if (cloud) void refreshCloud();
+        else if (cloudOwner) void enterAccount(cloudOwner, true);
+      });
+      reload.addEventListener("click", async () => {
+        const current = cloud;
+        if (!current || !confirm("Загрузить облачную версию? Несохранённые правки этой вкладки будут сброшены.")) return;
+        const workspace = document.querySelector(".workspace");
+        workspace.inert = true;
+        try {
+          await current.takeRemote();
+          if (current !== cloud) return;
+          if (drag) endDrag();
+          editor = null;
+          draftTasks.clear();
+          hideRenameForm();
+          refreshWorkspace(activeBoardId);
+        } catch {
+          if (current === cloud) showStatus("conflict");
+        } finally {
+          workspace.inert = false;
+        }
+      });
+      migrate.addEventListener("click", async () => {
+        const current = cloud;
+        if (!current || current.status !== "ready") return;
+        try {
+          legacy = localBoardsForImport();
+          if (!legacy.length) { showStatus("ready"); return; }
+          const deviceId = safeDeviceId() ?? createId();
+          localStorage.setItem(deviceIdKey, deviceId);
+          const imported = module.addLegacyBoards(current.document, legacy, deviceId);
+          if (imported === current.document) return;
+          if (current.document === current.initial) imported.boards.shift();
+          const saving = current.enqueue(imported);
+          refreshWorkspace(activeBoardId);
+          await saving;
+          if (current === cloud && !current.pending) announcement.textContent = "Локальные доски перенесены.";
+        } catch {
+          showStatus("Не удалось прочитать локальные доски.");
+        }
+      });
+
+      window.addEventListener("beforeunload", event => {
+        if (!cloud?.pending) return;
+        event.preventDefault();
+        event.returnValue = "";
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") void refreshCloud();
+      });
+      window.addEventListener("online", () => {
+        if (cloud?.pending) void cloud.flush();
+        else void refreshCloud();
+      });
+      setInterval(() => {
+        if (document.visibilityState === "visible") void refreshCloud();
+      }, 15000);
+    }
+
+    refreshWorkspace();
+    if (cloudConfig.url && cloudConfig.publishableKey) void enableCloud();
   </script>
 </body>
 </html>
