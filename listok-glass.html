@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a1a889">
+  <title>Листок · Матовое стекло</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.45 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: #171819;
+      background: #f0f0f0;
+      --ink: #171819;
+      --muted: #697078;
+      --line: #e5e6e8;
+      --focus: #3868c8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 280px; }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: clamp(208px, 18.6vw, 357px) minmax(0, 1fr);
+      align-items: stretch;
+      min-height: 100vh;
+      padding: 14px 10px 12px 0;
+      background: linear-gradient(125deg, #f5fafc 0%, #eaf5fb 23%, #f0f0f0 75%);
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 14px 22px 10px 18px;
+    }
+    .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 34px; }
+    .brand { font-size: 21px; font-weight: 660; letter-spacing: -.045em; }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+    }
+    .icon-button:hover { background: #ffffffa6; }
+    .sidebar-icon { width: 17px; height: 17px; border: 1.6px solid; border-radius: 4px; position: relative; }
+    .sidebar-icon::before { content: ""; position: absolute; inset: 0 auto 0 5px; width: 1.5px; background: currentColor; }
+    .workspace.is-sidebar-collapsed { grid-template-columns: 54px minmax(0, 1fr); }
+    .is-sidebar-collapsed .sidebar { padding-inline: 10px; }
+    .is-sidebar-collapsed .brand,
+    .is-sidebar-collapsed .sidebar-heading,
+    .is-sidebar-collapsed .cloud-controls { display: none; }
+    .is-sidebar-collapsed .sidebar-top { margin-bottom: 16px; }
+    .sidebar-content { display: flex; flex: 1; flex-direction: column; }
+
+    .sidebar-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+    .sidebar-heading h2 {
+      margin: 0;
+      color: #616971;
+      font-size: 15px;
+      font-weight: 550;
+    }
+    .new-board {
+      min-height: 30px;
+      padding: 3px 9px;
+      color: #283e52;
+      background: #ffffffa6;
+      border: 1px solid #d5e2ea;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .new-board:hover { background: #fff; border-color: #bacdd9; }
+    .board-list {
+      display: grid;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .board-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #25292d;
+      text-align: left;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+    .board-link::before {
+      content: "";
+      width: 13px;
+      height: 13px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #737c84;
+    }
+    .board-link:hover { background: #ffffff99; }
+    .board-link[aria-current] {
+      color: #1c2a39;
+      background: #fff;
+      border-color: #dce7ee;
+      box-shadow: 0 1px 3px #162c4210;
+      font-weight: 650;
+    }
+    .board-link[aria-current]::before { background: #233750; }
+    .board-avatar { display: none; }
+    .is-sidebar-collapsed .board-list { gap: 6px; }
+    .is-sidebar-collapsed .board-link {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 36px;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .is-sidebar-collapsed .board-link::before, .is-sidebar-collapsed .board-link-title { display: none; }
+    .is-sidebar-collapsed .board-avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dce7ee;
+      color: #344654;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1;
+    }
+    .is-sidebar-collapsed .board-link:hover .board-avatar { background: #cadce8; }
+    .is-sidebar-collapsed .board-link[aria-current] .board-avatar { background: #233750; color: #fff; }
+    .cloud-controls { margin-top: auto; padding: 18px 3px 0; }
+    .cloud-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+    .cloud-action {
+      min-height: 32px;
+      padding: 4px 7px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #283e52;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .cloud-action:hover { background: #ffffffa6; }
+    .cloud-status { margin: 5px 5px 0; color: #536371; font-size: 12px; }
+    .cloud-dialog {
+      width: min(400px, calc(100% - 28px));
+      max-height: calc(100dvh - 28px);
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 30px;
+      background: #fff;
+      box-shadow: 0 14px 48px rgb(23 43 62 / 23%);
+      color: #22201e;
+    }
+    .cloud-dialog::backdrop { background: rgb(24 38 53 / 32%); }
+    .auth-hero {
+      position: relative;
+      display: grid;
+      min-height: 160px;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      padding: 27px 42px 48px;
+      background: linear-gradient(135deg, #c95f45, #ab4534);
+      color: #fff;
+      text-align: center;
+    }
+    .auth-hero::before, .auth-hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .auth-hero::before { width: 126px; height: 161px; top: 51px; left: -77px; border-radius: 50%; background: #efbd68; transform: rotate(-26deg); }
+    .auth-hero::after { width: 154px; height: 114px; right: -53px; bottom: -46px; border-radius: 50%; background: #72c2a2; transform: rotate(-27deg); }
+    .auth-hero h2 {
+      max-width: 240px;
+      margin: 0;
+      font-size: clamp(26px, 5.7vw, 34px);
+      font-weight: 720;
+      letter-spacing: -.047em;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+    .auth-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffff25;
+      color: #fff;
+      font-size: 23px;
+      line-height: 1;
+    }
+    .auth-close:hover { background: #ffffff43; }
+    .auth-close:focus-visible { outline-color: #fff; }
+    .auth-body {
+      position: relative;
+      margin-top: -22px;
+      padding: 25px clamp(16px, 5vw, 29px) 24px;
+      border-radius: 27px 27px 0 0;
+      background: #fff;
+    }
+    .cloud-dialog form { display: grid; gap: 9px; }
+    .cloud-dialog label { display: block; min-width: 0; }
+    .cloud-dialog input {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 17px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #f3f2f1;
+      color: #22201e;
+      font-size: 16px;
+    }
+    .cloud-dialog input::placeholder { color: #66635f; }
+    .auth-password-field { position: relative; }
+    .auth-password-field input { padding-inline-end: 54px; }
+    .auth-password-toggle {
+      position: absolute;
+      inset: 0 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 47px;
+      padding: 0;
+      border: 0;
+      border-inline-start: 3px solid #fff;
+      border-radius: 0 999px 999px 0;
+      background: transparent;
+      color: #56534e;
+    }
+    .auth-password-toggle:hover { background: #e9e7e5; }
+    .auth-eye { position: relative; display: grid; place-items: center; width: 14px; height: 10px; border: 1.5px solid; border-radius: 65% 65% 65% 65%; }
+    .auth-eye::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .auth-password-toggle[aria-pressed="true"] .auth-eye::after { content: ""; position: absolute; width: 18px; height: 1.5px; background: currentColor; transform: rotate(-45deg); }
+    .cloud-dialog .auth-submit {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: #201f1e;
+      font-size: 15px;
+    }
+    .cloud-dialog .auth-submit:hover:not(:disabled) { background: #423c37; }
+    .social-sign-in { display: grid; gap: 8px; margin-bottom: 13px; }
+    .social-sign-in .secondary {
+      width: 100%;
+      min-height: 44px;
+      gap: 10px;
+      border: 1px solid #747775;
+      border-radius: 999px;
+      background: #fff;
+      color: #1f1f1f;
+      font: 550 14px/20px "Google Sans", "Segoe UI", sans-serif;
+    }
+    .social-sign-in .secondary:hover:not(:disabled) { background: #f8faff; }
+    .social-sign-in img { width: 18px; height: 18px; object-fit: contain; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin-top: 3px; color: #6b6863; font-size: 13px; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #eeece9; }
+    .cloud-mode-actions { display: grid; justify-items: center; gap: 2px; margin-top: 6px; color: #5a5753; text-align: center; font-size: 13px; }
+    .cloud-mode-actions p { margin: 0; }
+    .cloud-mode-actions button { padding: 4px 0; border: 0; background: transparent; color: #282321; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+    .cloud-mode-actions button:hover { color: #9f4937; }
+    .cloud-notice { color: #3a664e; margin: 2px 4px 0; font-size: 13px; }
+    .cloud-error { color: #9c3543; margin: 2px 4px 0; font-size: 13px; }
+
+    @media (max-height: 570px) {
+      .auth-hero { min-height: 120px; padding-block: 22px 34px; }
+      .auth-body { padding-block: 18px; }
+    }
+
+    .board-frame {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 26px);
+      padding: 12px;
+      background: #fff;
+      border: 1px solid #eceeef;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgb(20 28 37 / 16%);
+    }
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      min-height: 70px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+    .board-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    h1 {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: clamp(21px, 2vw, 28px);
+      line-height: 1.2;
+      letter-spacing: -.045em;
+      font-weight: 700;
+    }
+    .rename-board {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #546372;
+      opacity: 0;
+    }
+    .board-name:hover .rename-board, .board-name:focus-within .rename-board { opacity: 1; }
+    .rename-board:hover { background: #edf3f7; }
+    .pencil {
+      position: relative;
+      display: block;
+      width: 14px;
+      height: 5px;
+      border: 1.3px solid currentColor;
+      border-radius: 0 2px 2px 0;
+      transform: rotate(-45deg);
+    }
+    .pencil::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -4px;
+      width: 0;
+      height: 0;
+      border: 2px solid transparent;
+      border-right: 3px solid currentColor;
+      border-left: 0;
+    }
+    .rename-form { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+    .rename-form input {
+      flex: 1 1 150px;
+      min-width: 0;
+      padding: 7px 9px;
+      border: 1px solid #cfdce6;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 650;
+    }
+    .rename-form button { min-height: 34px; padding: 6px 9px; }
+    .settings-trigger { color: #20272d; }
+    .settings-trigger:hover { background: #edf3f7; }
+    .settings-icon {
+      position: relative;
+      width: 19px;
+      height: 19px;
+      background: currentColor;
+      clip-path: polygon(40% 0, 60% 0, 65% 16%, 72% 20%, 88% 15%, 100% 35%, 88% 47%, 88% 53%, 100% 65%, 88% 85%, 72% 80%, 65% 84%, 60% 100%, 40% 100%, 35% 84%, 28% 80%, 12% 85%, 0 65%, 12% 53%, 12% 47%, 0 35%, 12% 15%, 28% 20%, 35% 16%);
+    }
+    .settings-icon::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
+    .settings-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(360px, calc(100% - 24px));
+      max-width: 100%;
+      height: 100%;
+      max-height: 100%;
+      margin: 0;
+      padding: 22px;
+      overflow-y: auto;
+      border: 0;
+      border-left: 1px solid var(--line);
+      border-radius: 16px 0 0 16px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: -8px 0 28px #22344720;
+    }
+    .settings-panel::backdrop { background: rgb(19 27 34 / 23%); }
+    .settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .settings-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+    .settings-heading button { font-size: 26px; line-height: 1; }
+    .settings-heading button:hover { background: #edf3f7; }
+    .view-setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 50px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .view-setting input {
+      appearance: none;
+      position: relative;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 22px;
+      margin: 0;
+      border: 1px solid #89919b;
+      border-radius: 15px;
+      background: #dbe0e5;
+      cursor: pointer;
+    }
+    .view-setting input:checked { border-color: #3868c8; background: #3868c8; }
+    .view-setting input::after {
+      content: "";
+      position: absolute;
+      inset: 2px auto 2px 2px;
+      width: 16px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .view-setting input:checked::after { transform: translateX(16px); }
+    @media (hover: none) { .rename-board { opacity: 1; } }
+    .primary, .secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .primary { color: #fff; background: #292831; }
+    .primary:hover { background: #45424e; }
+    .primary:disabled { opacity: .48; cursor: default; }
+    .secondary { background: transparent; color: #565663; }
+    .secondary:hover { background: #f0eef2; }
+    .plus { display: inline-block; flex: 0 0 auto; position: relative; width: 16px; height: 16px; }
+    .plus::before, .plus::after {
+      content: "";
+      position: absolute;
+      inset: 7px 2px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+    .plus::after { transform: rotate(90deg); }
+
+    .board {
+      display: grid;
+      grid-auto-columns: minmax(205px, 1fr);
+      grid-auto-flow: column;
+      flex: 1;
+      gap: 12px;
+      margin: 12px 0 0;
+      padding: 0 0 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .lane {
+      --accent: #63594c;
+      --dot: #c5b6a1;
+      --tint: #f3f0eb;
+      --edge: #ddd5c8;
+      min-width: 0;
+      min-height: 330px;
+      padding: 0 9px 10px;
+      border: 1px solid #e9e9ea;
+      border-top: 4px solid var(--dot);
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: 0 3px 5px rgb(24 29 35 / 13%);
+      transition: border-color .15s, background-color .15s;
+    }
+    .lane[data-status="doing"] {
+      --accent: #3868c8;
+      --dot: #719bff;
+      --tint: #eaf1ff;
+      --edge: #c6d8ff;
+    }
+    .lane[data-status="done"] {
+      --accent: #48765e;
+      --dot: #9dc6ac;
+      --tint: #eaf3eb;
+      --edge: #c6decf;
+    }
+    .lane[data-status="ideas"] {
+      --accent: #656971;
+      --dot: #abb0b6;
+      --tint: #f3f4f5;
+      --edge: #dedfe2;
+      padding-top: 3px;
+      border: 1px dashed #b9bec3;
+      box-shadow: none;
+    }
+    .lane.is-over { border-color: var(--dot); background: var(--tint); }
+    .lane-head {
+      display: flex;
+      align-items: center;
+      min-height: 54px;
+      margin: 0 -9px 10px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--edge);
+    }
+    .lane h2 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
+    .board.without-headings .lane-head { min-height: 0; padding: 0; border: 0; }
+    .board.without-headings .lane-head h2 { position: absolute; z-index: -1; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .cards { display: grid; gap: 9px; }
+    .card, .editor {
+      position: relative;
+      min-width: 0;
+      border: 1px solid #f0f0f1;
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: 0 3px 8px rgb(22 28 34 / 10%);
+    }
+    .card[data-task] { cursor: grab; touch-action: none; user-select: none; }
+    .card:hover, .card:focus-within { border-color: var(--edge); }
+    .card.is-dragging { opacity: .36; }
+    .board.is-dragging { scroll-snap-type: none; }
+    .card.is-before::before, .card.is-after::after {
+      content: "";
+      position: absolute;
+      inset: -5px 0 auto;
+      height: 2px;
+      background: var(--accent);
+      pointer-events: none;
+    }
+    .card.is-after::after { inset: auto 0 -5px; }
+    .drag-preview {
+      position: fixed;
+      z-index: 4;
+      padding: 11px 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 650;
+      pointer-events: none;
+      box-shadow: 0 8px 20px #26233326;
+    }
+    .card-text {
+      display: block;
+      width: 100%;
+      min-height: 55px;
+      margin: 0;
+      padding: 13px 34px 13px 16px;
+      overflow-wrap: anywhere;
+      text-align: left;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      cursor: inherit;
+    }
+    .card-title { display: block; font-size: 15px; font-weight: 620; }
+    @media (pointer: coarse) { .card-text { padding-left: 13px; } }
+    .card-description { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+    .board.without-titles .card-title, .board.without-descriptions .card-description { display: none; }
+    .board.without-titles .card-description { margin-top: 0; }
+    .card-actions { position: absolute; top: 10px; right: 8px; }
+    @media (hover: hover) {
+      .card-actions { opacity: 0; }
+      .card:hover .card-actions, .card:focus-within .card-actions, .card-actions[open] { opacity: 1; }
+    }
+    .card-actions[open] { z-index: 2; }
+    .card-actions summary {
+      display: grid;
+      place-items: center;
+      list-style: none;
+      width: 29px;
+      height: 29px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: #6a6774;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .card-actions summary::-webkit-details-marker { display: none; }
+    .card-actions summary:hover, .card-actions[open] summary { background: var(--tint); color: var(--ink); }
+    .action-list {
+      position: absolute;
+      min-width: max-content;
+      right: 0;
+      top: 33px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: 0 6px 20px #2623331c;
+    }
+    .action-list button {
+      display: block;
+      width: 100%;
+      padding: 7px 9px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+    }
+    .action-list button:hover { background: #f2f1f4; }
+    .action-list .delete { color: #a33b48; }
+
+    .add-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 39px;
+      margin-top: 10px;
+      padding: 8px;
+      border: 1px dashed transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 640;
+    }
+    .add-card:hover { border-color: var(--edge); background: var(--tint); }
+    .cards:empty + .add-card {
+      min-height: 45px;
+      margin-top: 0;
+      border-color: var(--edge);
+      background: transparent;
+    }
+    .cards:empty + .add-card:hover { border-color: var(--accent); }
+
+    .editor { padding: 10px; border-color: var(--dot); }
+    .editor input, .editor textarea {
+      display: block;
+      width: 100%;
+      padding: 8px 9px;
+      border: 1px solid #e8e6eb;
+      border-radius: 7px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .editor input { font-weight: 650; }
+    .editor textarea { margin-top: 7px; min-height: 66px; resize: vertical; font-size: 13px; }
+    .editor input::placeholder, .editor textarea::placeholder { color: #73717d; }
+    .editor-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .editor-buttons button { min-height: 32px; padding: 5px 9px; }
+    .storage-error { margin: 12px 0 0; color: #9c3543; font-size: 13px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 695px) {
+      .workspace, .workspace.is-sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 8px;
+        padding: 10px;
+      }
+      .sidebar, .is-sidebar-collapsed .sidebar { padding: 0 2px; }
+      .sidebar-top { margin-bottom: 4px; }
+      .is-sidebar-collapsed .sidebar-top { margin-bottom: 4px; }
+      .is-sidebar-collapsed .brand { display: block; }
+      .sidebar-heading { margin-bottom: 2px; }
+      .board-list { display: flex; gap: 5px; overflow-x: auto; padding: 4px 2px; }
+      .board-list li { flex: 0 0 auto; max-width: 75%; }
+      .board-link { min-height: 36px; font-size: 14px; }
+      .cloud-controls { padding-top: 4px; }
+      .board-frame { min-height: 0; padding: 12px; }
+      .page-heading { flex-wrap: wrap; min-height: 60px; padding: 8px 10px; }
+      .board { grid-auto-columns: minmax(210px, 82%); gap: 9px; scroll-snap-type: x proximity; }
+      .lane { min-height: 270px; scroll-snap-align: start; }
+    }
+    @media (max-width: 695px), (pointer: coarse) {
+      .rename-form input, .editor input, .editor textarea { font-size: 16px; }
+    }
+    @media (max-width: 350px) {
+      h1 { font-size: 21px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lane { transition: none; } }
+    :root {
+      --ink: #242b24;
+      --muted: #545d51;
+      --line: rgb(47 63 46 / 15%);
+      --focus: #32614b;
+      color: var(--ink);
+      background: #a1a889;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      isolation: isolate;
+      padding: clamp(16px, 3.8vw, 60px);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-color: #a1a889;
+      background-image: linear-gradient(140deg, rgb(255 249 223 / 20%), transparent 48%, rgb(20 44 33 / 18%)), url("./listok-glass-background.jpg");
+      background-size: cover, 100% 112%;
+      background-position: center, center 44%;
+    }
+
+    .workspace {
+      grid-template-columns: clamp(180px, 17vw, 226px) minmax(0, 1fr);
+      gap: 10px;
+      min-height: calc(100vh - 2 * clamp(16px, 3.8vw, 60px));
+      min-height: calc(100svh - 2 * clamp(16px, 3.8vw, 60px));
+      max-width: 1512px;
+      padding: 10px;
+      margin: 0 auto;
+      border: 1px solid rgb(255 255 247 / 73%);
+      border-radius: 24px;
+      background: linear-gradient(148deg, rgb(250 249 232 / 60%), rgb(239 241 224 / 32%));
+      box-shadow: 0 18px 60px rgb(25 43 25 / 23%), inset 0 1px 0 rgb(255 255 249 / 45%);
+      -webkit-backdrop-filter: blur(22px) saturate(84%);
+      backdrop-filter: blur(22px) saturate(84%);
+    }
+
+    .workspace.is-sidebar-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
+    .sidebar { padding: 15px 11px 12px 12px; }
+    .is-sidebar-collapsed .sidebar { padding-inline: 7px; }
+    .sidebar-top { margin-bottom: 34px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 680; line-height: 1; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      border-radius: 9px;
+      background: #344d3c;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%);
+    }
+    .brand-mark::before {
+      content: "";
+      width: 12px;
+      height: 17px;
+      border: 1.5px solid #f1f0de;
+      border-radius: 90% 15% 90% 20%;
+      transform: rotate(26deg);
+    }
+    .sidebar-heading { margin: 0 0 9px; padding: 0 2px 0 4px; }
+    .sidebar-heading h2 { color: #4e584a; font-size: 13px; font-weight: 650; }
+    .new-board {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      min-height: 29px;
+      padding: 0;
+      border-color: rgb(255 255 245 / 61%);
+      border-radius: 8px;
+      background: rgb(252 252 242 / 33%);
+      color: #303e2e;
+    }
+    .new-board:hover { border-color: #fafbf1; background: rgb(253 254 246 / 72%); }
+    .board-list { gap: 4px; }
+    .board-link { min-height: 41px; padding: 7px 10px; border-radius: 9px; color: #30392d; font-size: 14px; }
+    .board-link::before { width: 8px; height: 8px; margin-inline: 2px; background: #778373; }
+    .board-link:hover { background: rgb(252 253 242 / 44%); }
+    .board-link[aria-current] {
+      border-color: rgb(255 255 247 / 73%);
+      background: rgb(252 252 243 / 63%);
+      box-shadow: 0 2px 7px rgb(48 68 47 / 8%);
+      color: #243126;
+    }
+    .board-link[aria-current]::before { background: #46654e; }
+    .is-sidebar-collapsed .board-avatar { background: rgb(247 250 237 / 58%); color: #34503c; }
+    .is-sidebar-collapsed .board-link:hover .board-avatar { background: #edf1df; }
+    .is-sidebar-collapsed .board-link[aria-current] .board-avatar { background: #344d3c; }
+
+    .board-frame {
+      min-height: 0;
+      padding: 14px;
+      border-color: rgb(255 255 248 / 78%);
+      border-radius: 16px;
+      background: linear-gradient(146deg, rgb(252 251 244 / 58%), rgb(234 240 221 / 27%));
+      box-shadow: 0 3px 14px rgb(28 48 26 / 11%), inset 0 1px 0 rgb(255 255 251 / 47%);
+    }
+    .page-heading {
+      min-height: clamp(68px, 7vw, 98px);
+      padding: 12px 15px 12px 16px;
+      border-color: rgb(255 255 249 / 76%);
+      border-radius: 12px;
+      background: rgb(255 254 245 / 40%);
+    }
+    h1 { font-size: clamp(25px, 3.2vw, 42px); font-weight: 650; letter-spacing: -.055em; }
+    .settings-trigger { width: 38px; height: 38px; border: 1px solid rgb(255 255 248 / 76%); border-radius: 10px; background: rgb(251 252 243 / 48%); }
+    .settings-icon::after { background: #f4f5e9; }
+    .rename-board { color: #4e6250; }
+    .settings-trigger:hover, .rename-board:hover { background: rgb(255 255 247 / 85%); }
+
+    .board {
+      gap: 10px;
+      grid-auto-columns: minmax(159px, 1fr);
+      scrollbar-color: #899581 transparent;
+    }
+    .lane {
+      --accent: #635642;
+      --dot: #ac9674;
+      --tint: #efe8db;
+      --edge: #b8aa93;
+      min-height: 360px;
+      border-color: rgb(255 255 250 / 60%);
+      border-width: 1px;
+      border-radius: 12px;
+      padding: 0 8px 10px;
+      background: linear-gradient(180deg, rgb(249 250 239 / 56%), rgb(248 250 237 / 30%));
+      box-shadow: inset 0 1px 0 rgb(255 255 248 / 30%);
+    }
+    .lane[data-status="doing"] { --accent: #34566c; --dot: #6f96a9; --tint: #e9f0ee; --edge: #91a9b0; }
+    .lane[data-status="done"] { --accent: #3b6249; --dot: #75967c; --tint: #eaf1e5; --edge: #a0b39a; }
+    .lane[data-status="ideas"] {
+      --accent: #5b5267;
+      --dot: #9d8ca8;
+      --tint: #ede8ed;
+      --edge: #b2a6b5;
+      padding-top: 0;
+      border: 1px dashed rgb(70 78 68 / 39%);
+      background: rgb(239 244 231 / 24%);
+    }
+    .lane-head {
+      gap: 9px;
+      min-height: 48px;
+      margin: 0 -8px 8px;
+      padding: 0 10px;
+      border-color: rgb(59 70 53 / 14%);
+    }
+    .lane h2 { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 680; }
+    .lane h2::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+    .cards { gap: 7px; }
+    .card, .editor, .drag-preview {
+      color: var(--ink);
+      border: 1px solid rgb(255 255 249 / 82%);
+      border-radius: 9px;
+      background: rgb(255 255 247 / 84%);
+      box-shadow: 0 2px 7px rgb(34 53 33 / 9%);
+    }
+    .card-text { padding: 13px 25px 13px 11px; }
+    .card-title { font-size: 14px; }
+    .card-description { margin-top: 4px; font-size: 12px; line-height: 1.45; }
+    .card-actions { top: 7px; right: 4px; }
+    .card-actions summary { width: 24px; height: 26px; }
+    .add-card { margin-top: 7px; color: var(--accent); }
+    .cards:empty + .add-card { background: rgb(250 252 242 / 32%); }
+    .primary { background: #344d3c; }
+    .primary:hover { background: #44624e; }
+    .action-list { background: #f8f9f0; }
+    .settings-panel { background: rgb(245 248 233 / 90%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .settings-panel::backdrop { background: rgb(25 43 25 / 27%); }
+    .view-setting input:checked { border-color: #46654e; background: #46654e; }
+
+    @media (max-width: 695px) {
+      body { padding: 10px; }
+      body::before { background-size: cover; background-position: center; }
+      .workspace, .workspace.is-sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        min-height: calc(100svh - 20px);
+        padding: 7px;
+        border-radius: 20px;
+      }
+      .sidebar, .is-sidebar-collapsed .sidebar { padding: 5px 5px 2px; }
+      .sidebar-top, .is-sidebar-collapsed .sidebar-top { margin-bottom: 6px; }
+      .is-sidebar-collapsed .brand { display: flex; }
+      .brand { font-size: 20px; }
+      .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+      .sidebar-heading { margin-bottom: 0; }
+      .board-list { padding: 4px 1px; }
+      .board-link { min-height: 36px; white-space: nowrap; }
+      .board-link-title { overflow: hidden; text-overflow: ellipsis; }
+      .board-frame { padding: 8px; }
+      .page-heading { min-height: 64px; padding: 8px 10px; }
+      .board { grid-auto-columns: minmax(210px, 82%); gap: 8px; margin-top: 8px; }
+      .lane { min-height: 318px; }
+    }
+    @media (forced-colors: active) {
+      .workspace, .board-frame, .page-heading, .lane, .card, .editor, .settings-panel { border: 1px solid CanvasText; }
+      .board-link[aria-current], .view-setting input:checked { outline: 1px solid Highlight; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Панель досок">
+      <div class="sidebar-top">
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Листок</span>
+        <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Свернуть сайдбар" aria-expanded="true" aria-controls="sidebar-content">
+          <span class="sidebar-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="sidebar-content" id="sidebar-content">
+        <div class="sidebar-heading">
+          <h2 id="boards-heading">Доски</h2>
+          <button class="new-board" id="new-board" type="button" aria-label="Новая доска" title="Новая доска"><span class="plus" aria-hidden="true"></span></button>
+        </div>
+        <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
+      </div>
+    </aside>
+    <main class="board-frame">
+      <div class="page-heading">
+        <div class="board-name" id="board-name">
+          <h1 id="board-title">Мои задачи</h1>
+          <button class="rename-board" id="rename-board" type="button" aria-label="Переименовать доску">
+            <span class="pencil" aria-hidden="true"></span>
+          </button>
+        </div>
+        <form class="rename-form" id="rename-form" hidden>
+          <input id="rename-input" aria-label="Название доски" maxlength="80" required>
+          <button class="primary" type="submit">Сохранить</button>
+          <button class="secondary" id="cancel-rename" type="button">Отмена</button>
+        </form>
+        <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="Настройки вида" aria-haspopup="dialog" aria-controls="settings-panel">
+          <span class="settings-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="storage-error" id="storage-error" role="alert" hidden>Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка.</p>
+      <div class="board" id="board" role="region" aria-label="Канбан-доска"></div>
+    </main>
+    <div class="sr-only" aria-live="polite" id="announcement"></div>
+  </div>
+  <dialog class="settings-panel" id="settings-panel" aria-labelledby="settings-heading">
+    <div class="settings-heading">
+      <h2 id="settings-heading">Настройки вида</h2>
+      <button class="icon-button" id="close-settings" type="button" aria-label="Закрыть настройки">×</button>
+    </div>
+    <label class="view-setting">Колонка «Идеи» <input type="checkbox" role="switch" data-view="showIdeas"></label>
+    <label class="view-setting">Заголовки колонок <input type="checkbox" role="switch" data-view="showHeadings"></label>
+    <label class="view-setting">Названия задач <input type="checkbox" role="switch" data-view="showTitles"></label>
+    <label class="view-setting">Описания задач <input type="checkbox" role="switch" data-view="showDescriptions"></label>
+  </dialog>
+  <script>
+    "use strict";
+
+    const statuses = [
+      { id: "todo", title: "Задачи", destination: "Переместить в задачи" },
+      { id: "doing", title: "В процессе", destination: "Переместить в процесс" },
+      { id: "done", title: "Закрытые", destination: "Закрыть задачу" },
+      { id: "ideas", title: "Идеи", destination: "Переместить в идеи" },
+    ];
+    const storageKey = "listok-glass-preview-v1";
+    const boardsKey = "listok-glass-preview-boards-v1";
+    const selectionKey = "listok-glass-preview-selected-board";
+    const viewKey = "listok-glass-preview-view-v1";
+    const firstBoard = { id: "main", title: "Мои задачи" };
+    const workspace = document.querySelector(".workspace");
+    const board = document.querySelector("#board");
+    const boardList = document.querySelector("#board-list");
+    const sidebarToggle = document.querySelector("#sidebar-toggle");
+    const settingsButton = document.querySelector("#board-settings");
+    const settingsPanel = document.querySelector("#settings-panel");
+    const viewSettings = [...settingsPanel.querySelectorAll("[data-view]")];
+    const boardName = document.querySelector("#board-name");
+    const boardTitle = document.querySelector("#board-title");
+    const renameButton = document.querySelector("#rename-board");
+    const renameForm = document.querySelector("#rename-form");
+    const renameInput = document.querySelector("#rename-input");
+    const announcement = document.querySelector("#announcement");
+    const storageError = document.querySelector("#storage-error");
+    const lanes = new Map();
+    const draftTasks = new Map();
+    const unsaved = new Map();
+    let boards = [firstBoard];
+    let activeBoardId = firstBoard.id;
+    let tasks = [];
+    let view = {};
+    let editor = null;
+    let drag = null;
+    let suppressDragClick = false;
+    let cloud = null;
+    let cloudOwner = null;
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      if (tag === "button") node.type = "button";
+      return node;
+    }
+
+    function parseTasks(value) {
+      const data = JSON.parse(value ?? "[]");
+      if (!Array.isArray(data)) throw new Error("Invalid board data");
+      const ids = new Set();
+      return data.filter(task => {
+        if (!task || typeof task.id !== "string" || ids.has(task.id) ||
+            typeof task.title !== "string" || typeof task.description !== "string" ||
+            !lanes.has(task.status)) return false;
+        ids.add(task.id);
+        return true;
+      });
+    }
+
+    function parseBoards(value) {
+      const data = JSON.parse(value ?? "[]");
+      if (!Array.isArray(data)) throw new Error("Invalid board list");
+      const names = new Map();
+      for (const item of data) {
+        if (typeof item?.id === "string" && item.id && typeof item.title === "string" && item.title.trim()) {
+          names.set(item.id, item.title);
+        }
+      }
+      const mainTitle = names.get(firstBoard.id) ?? firstBoard.title;
+      names.delete(firstBoard.id);
+      return [{ ...firstBoard, title: mainTitle }, ...Array.from(names, ([id, title]) => ({ id, title }))];
+    }
+
+    function createId() {
+      return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    function taskKey(id) {
+      return id === firstBoard.id ? storageKey : `${storageKey}:${id}`;
+    }
+
+    function readStorage(key) {
+      try {
+        return unsaved.get(key) ?? localStorage.getItem(key);
+      } catch {
+        return unsaved.get(key) ?? null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        unsaved.delete(key);
+      } catch {
+        unsaved.set(key, value);
+      }
+      storageError.hidden = unsaved.size === 0;
+    }
+
+    function save() {
+      if (cloud) {
+        void cloud.enqueue({ ...cloud.document, boards: cloud.document.boards.map(item =>
+          item.id === activeBoardId ? { ...item, tasks } : item
+        ) });
+        return;
+      }
+      writeStorage(taskKey(activeBoardId), JSON.stringify(tasks));
+    }
+
+    function updateBoards(change) {
+      if (cloud) {
+        const stored = new Map(cloud.document.boards.map(item => [item.id, item.tasks]));
+        boards = change(boards);
+        void cloud.enqueue({
+          ...cloud.document,
+          boards: boards.map(item => ({ ...item, tasks: stored.get(item.id) ?? [] })),
+        });
+        return;
+      }
+      try {
+        const latest = parseBoards(readStorage(boardsKey));
+        if (!latest.some(item => item.id === activeBoardId)) {
+          latest.push(boards.find(item => item.id === activeBoardId));
+        }
+        boards = latest;
+      } catch {
+        storageError.hidden = false;
+      }
+      boards = change(boards);
+      writeStorage(boardsKey, JSON.stringify(boards));
+    }
+
+    function loadTasks() {
+      if (cloud) {
+        tasks = [...(cloud.document.boards.find(item => item.id === activeBoardId)?.tasks ?? [])];
+        return;
+      }
+      tasks = [];
+      try {
+        tasks = parseTasks(readStorage(taskKey(activeBoardId)));
+      } catch {
+        storageError.hidden = false;
+      }
+    }
+
+    function renderBoardList() {
+      const current = boards.find(item => item.id === activeBoardId);
+      boardTitle.textContent = current.title;
+      const items = boards.map(item => {
+        const row = element("li");
+        const button = element("button", "board-link");
+        const initial = item.title.normalize("NFC").match(/\p{L}\p{M}*/u)?.[0] ?? "•";
+        const avatar = element("span", "board-avatar", initial.toUpperCase());
+        avatar.setAttribute("aria-hidden", "true");
+        button.append(avatar, element("span", "board-link-title", item.title));
+        button.setAttribute("aria-label", item.title);
+        button.title = item.title;
+        if (item.id === activeBoardId) button.setAttribute("aria-current", "true");
+        button.addEventListener("click", () => {
+          if (item.id === activeBoardId) return;
+          selectBoard(item.id);
+          boardList.querySelector("[aria-current]")?.focus({ preventScroll: true });
+        });
+        row.append(button);
+        return row;
+      });
+      boardList.replaceChildren(...items);
+    }
+
+    function loadView() {
+      try {
+        const saved = cloud ? cloud.document.view : JSON.parse(readStorage(viewKey));
+        view = saved && typeof saved === "object" ? saved : {};
+      } catch {
+        view = {};
+      }
+    }
+
+    function renderView() {
+      board.classList.toggle("without-headings", view.showHeadings === false);
+      board.classList.toggle("without-titles", view.showTitles === false);
+      board.classList.toggle("without-descriptions", view.showDescriptions === false);
+      lanes.get("ideas").section.hidden = view.showIdeas === false && editor?.status !== "ideas";
+      for (const setting of viewSettings) setting.checked = view[setting.dataset.view] !== false;
+    }
+
+    function saveView(key, enabled) {
+      if (!cloud) loadView();
+      view = { ...view, [key]: enabled };
+      if (cloud) void cloud.enqueue({ ...cloud.document, view });
+      else writeStorage(viewKey, JSON.stringify(view));
+      render();
+    }
+
+    function showRenameForm() {
+      renameInput.value = boardTitle.textContent;
+      renameInput.setCustomValidity("");
+      boardName.hidden = true;
+      renameForm.hidden = false;
+      renameInput.focus();
+      renameInput.select();
+    }
+
+    function hideRenameForm() {
+      renameForm.hidden = true;
+      boardName.hidden = false;
+    }
+
+    function reconcileDraft() {
+      if (!editor?.id) return;
+      const saved = tasks.find(task => task.id === editor.id);
+      if (saved) editor.status = saved.status;
+      else editor.id = null;
+    }
+
+    function selectBoard(id) {
+      if (drag) endDrag();
+      if (editor) draftTasks.set(activeBoardId, editor);
+      else draftTasks.delete(activeBoardId);
+      activeBoardId = id;
+      writeStorage(activeSelectionKey(), id);
+      loadTasks();
+      editor = draftTasks.get(id) ?? null;
+      reconcileDraft();
+      hideRenameForm();
+      renderBoardList();
+      render();
+    }
+
+    function focusTask(id) {
+      board.querySelector(`[data-task="${CSS.escape(id)}"] .card-text`)?.focus();
+    }
+
+    function moveTask(id, status, target = null, after = false) {
+      const task = tasks.find(item => item.id === id);
+      if (!task || target === id) return;
+      tasks = tasks.filter(item => item.id !== id);
+      const index = target ? tasks.findIndex(item => item.id === target && item.status === status) : -1;
+      const moved = { ...task, status };
+      if (index < 0) tasks.push(moved);
+      else tasks.splice(index + Number(after), 0, moved);
+      save();
+      render();
+      focusTask(id);
+      announcement.textContent = `Задача «${task.title}» перемещена в колонку «${lanes.get(status).title}».`;
+    }
+
+    function makeCard(task) {
+      const card = element("article", "card");
+      card.dataset.task = task.id;
+
+      const text = element("button", "card-text");
+      text.setAttribute("aria-label", `Редактировать задачу «${task.title}»`);
+      text.append(element("span", "card-title", task.title));
+      if (task.description) {
+        const description = element("span", "card-description", task.description);
+        description.id = `description-${task.id}`;
+        text.setAttribute("aria-describedby", description.id);
+        text.append(description);
+      }
+      text.addEventListener("click", () => openEditor(task.status, task.id));
+
+      const actions = element("details", "card-actions");
+      const trigger = element("summary", "", "⋯");
+      trigger.setAttribute("aria-label", `Действия с задачей «${task.title}»`);
+      trigger.addEventListener("click", () => closeActions(actions));
+      const menu = element("div", "action-list");
+
+      for (const status of statuses) {
+        if (status.id === task.status || (status.id === "ideas" && view.showIdeas === false)) continue;
+        const move = element("button", "", status.destination);
+        move.addEventListener("click", () => moveTask(task.id, status.id));
+        menu.append(move);
+      }
+
+      const remove = element("button", "delete", "Удалить задачу");
+      remove.addEventListener("click", () => {
+        if (!window.confirm(`Удалить задачу «${task.title}»?`)) return;
+        if (editor?.id === task.id) editor = null;
+        tasks = tasks.filter(item => item.id !== task.id);
+        save();
+        render();
+        lanes.get(task.status).add.focus();
+        announcement.textContent = "Задача удалена.";
+      });
+      menu.append(remove);
+      actions.append(trigger, menu);
+      card.append(text, actions);
+      return card;
+    }
+
+    function openEditor(status, id = null) {
+      if (editor) {
+        board.querySelector(".editor input")?.focus();
+        return;
+      }
+      const task = tasks.find(item => item.id === id);
+      editor = { id, status, title: task?.title ?? "", description: task?.description ?? "" };
+      closeActions();
+      render();
+      board.querySelector(".editor input")?.focus();
+    }
+
+    function closeEditor() {
+      const { id, status } = editor;
+      editor = null;
+      render();
+      if (id && tasks.some(task => task.id === id)) focusTask(id);
+      else lanes.get(status).add.focus();
+    }
+
+    function makeEditor() {
+      const form = element("form", "editor");
+      const title = element("input");
+      title.type = "text";
+      title.required = true;
+      title.maxLength = 180;
+      title.placeholder = "Название задачи";
+      title.setAttribute("aria-label", title.placeholder);
+      title.value = editor.title;
+
+      const description = element("textarea");
+      description.rows = 2;
+      description.placeholder = "Описание (необязательно)";
+      description.setAttribute("aria-label", description.placeholder);
+      description.value = editor.description;
+
+      const controls = element("div", "editor-buttons");
+      const confirm = element("button", "primary", editor.id ? "Сохранить" : "Добавить");
+      confirm.type = "submit";
+      confirm.disabled = !title.value.trim();
+      const cancel = element("button", "secondary", "Отмена");
+      cancel.addEventListener("click", closeEditor);
+      controls.append(confirm, cancel);
+      form.append(title, description, controls);
+
+      title.addEventListener("input", () => {
+        editor.title = title.value;
+        confirm.disabled = !title.value.trim();
+      });
+      description.addEventListener("input", () => { editor.description = description.value; });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = title.value.trim();
+        if (!name) return;
+        const current = tasks.find(task => task.id === editor.id);
+        const id = current?.id ?? createId();
+        const task = { id, status: current?.status ?? editor.status, title: name, description: description.value.trim() };
+        if (current) tasks = tasks.map(item => item.id === id ? task : item);
+        else tasks.push(task);
+        editor = null;
+        save();
+        render();
+        focusTask(id);
+        announcement.textContent = current ? "Задача сохранена." : "Задача добавлена.";
+      });
+      form.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeEditor();
+        }
+      });
+      return form;
+    }
+
+    function render() {
+      renderView();
+      for (const [status, lane] of lanes) {
+        const items = tasks.filter(task => task.status === status);
+        const nodes = items.map(task => editor?.id === task.id ? makeEditor() : makeCard(task));
+        const startsHere = editor?.status === status && !editor.id;
+        if (startsHere) nodes.push(makeEditor());
+        lane.cards.replaceChildren(...nodes);
+        lane.add.hidden = startsHere;
+      }
+    }
+
+    function closeActions(except = null) {
+      for (const actions of board.querySelectorAll(".card-actions[open]")) {
+        if (actions !== except) actions.open = false;
+      }
+    }
+
+    for (const status of statuses) {
+      const lane = element("section", "lane");
+      lane.dataset.status = status.id;
+      const header = element("div", "lane-head");
+      const heading = element("h2", "", status.title);
+      heading.id = `heading-${status.id}`;
+      lane.setAttribute("aria-labelledby", heading.id);
+      header.append(heading);
+      const cards = element("div", "cards");
+      const add = element("button", "add-card");
+      add.setAttribute("aria-label", `Добавить задачу в колонку «${status.title}»`);
+      const plus = element("span", "plus");
+      plus.setAttribute("aria-hidden", "true");
+      add.append(plus, "Добавить задачу");
+      add.addEventListener("click", () => openEditor(status.id));
+      lane.append(header, cards, add);
+      board.append(lane);
+      lanes.set(status.id, { ...status, section: lane, cards, add });
+    }
+
+    function clearDropMark() {
+      if (!drag) return;
+      drag.lane?.classList.remove("is-over");
+      drag.target?.classList.remove("is-before", "is-after");
+      drag.lane = null;
+      drag.target = null;
+    }
+
+    function endDrag() {
+      clearDropMark();
+      drag.source.classList.remove("is-dragging");
+      board.classList.remove("is-dragging");
+      drag.preview?.remove();
+      drag = null;
+    }
+
+    board.addEventListener("pointerdown", event => {
+      suppressDragClick = false;
+      const source = event.target.closest(".card[data-task]");
+      if (!source || event.target.closest(".card-actions") || editor || drag || event.button !== 0 || !event.isPrimary) return;
+      drag = {
+        pointerId: event.pointerId,
+        source,
+        startX: event.clientX,
+        startY: event.clientY,
+        preview: null,
+        lane: null,
+        target: null,
+        after: false
+      };
+    });
+
+    function trackDrag(event) {
+      if (!drag.preview) {
+        const threshold = event.pointerType === "touch" ? 8 : 5;
+        if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < threshold) return;
+        closeActions();
+        drag.source.setPointerCapture(event.pointerId);
+        const content = drag.source.querySelector(view.showTitles === false ? ".card-description" : ".card-title");
+        drag.preview = element("div", "card drag-preview", content?.getClientRects().length ? content.textContent : "");
+        drag.preview.setAttribute("aria-hidden", "true");
+        drag.preview.style.width = `${drag.source.offsetWidth}px`;
+        document.body.append(drag.preview);
+        drag.source.classList.add("is-dragging");
+        board.classList.add("is-dragging");
+      }
+      drag.preview.style.left = `${event.clientX + 12}px`;
+      drag.preview.style.top = `${event.clientY + 10}px`;
+      clearDropMark();
+      const lane = document.elementFromPoint(event.clientX, event.clientY)?.closest(".lane");
+      if (!lane) return;
+      const cards = [...lane.querySelectorAll(".card")];
+      let target = cards.find(card => {
+        const box = card.getBoundingClientRect();
+        return event.clientY < box.top + box.height / 2;
+      });
+      const after = !target;
+      if (!target) target = cards.at(-1);
+      drag.lane = lane;
+      drag.target = target;
+      drag.after = after;
+      lane.classList.add("is-over");
+      if (target !== drag.source) target?.classList.add(after ? "is-after" : "is-before");
+    }
+
+    window.addEventListener("pointermove", event => {
+      if (drag?.pointerId !== event.pointerId) return;
+      if (drag.preview) {
+        const edge = board.getBoundingClientRect();
+        if (event.clientX >= edge.left && event.clientX < edge.left + 35) board.scrollLeft -= 12;
+        if (event.clientX <= edge.right && event.clientX > edge.right - 35) board.scrollLeft += 12;
+      }
+      trackDrag(event);
+    });
+
+    window.addEventListener("pointerup", event => {
+      if (drag?.pointerId !== event.pointerId) return;
+      suppressDragClick = Boolean(drag.preview);
+      if (suppressDragClick) trackDrag(event);
+      const { source, lane, target, after } = drag;
+      endDrag();
+      if (lane) moveTask(source.dataset.task, lane.dataset.status, target?.dataset.task, after);
+    });
+    window.addEventListener("pointercancel", event => {
+      if (drag?.pointerId === event.pointerId) endDrag();
+    });
+    board.addEventListener("lostpointercapture", event => {
+      if (drag?.pointerId === event.pointerId && event.target === drag.source) endDrag();
+    });
+    board.addEventListener("click", event => {
+      if (!suppressDragClick || event.detail === 0) return;
+      suppressDragClick = false;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+    }, true);
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".card-actions")) closeActions();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      if (drag) endDrag();
+      const open = board.querySelector(".card-actions[open]");
+      if (open) {
+        closeActions();
+        open.querySelector("summary").focus();
+      }
+    });
+
+    window.addEventListener("storage", event => {
+      if (cloud) return;
+      if (event.key === viewKey || event.key === null) {
+        loadView();
+        if (event.key === viewKey) {
+          render();
+          return;
+        }
+      }
+      const currentTaskKey = taskKey(activeBoardId);
+      if (event.key === boardsKey || event.key === null) {
+        try {
+          boards = parseBoards(readStorage(boardsKey));
+          if (!boards.some(item => item.id === activeBoardId)) {
+            selectBoard(firstBoard.id);
+            return;
+          }
+          renderBoardList();
+        } catch {
+          storageError.hidden = false;
+        }
+      }
+      if ((event.key !== currentTaskKey && event.key !== null) || unsaved.has(currentTaskKey)) return;
+      try {
+        tasks = parseTasks(readStorage(currentTaskKey));
+        if (drag) endDrag();
+        reconcileDraft();
+        const focused = document.activeElement;
+        const field = focused?.closest(".editor") ? focused.tagName.toLowerCase() : "";
+        render();
+        if (field) board.querySelector(`.editor ${field}`)?.focus();
+      } catch {
+        storageError.hidden = false;
+      }
+    });
+
+    sidebarToggle.addEventListener("click", () => {
+      const collapsed = workspace.classList.toggle("is-sidebar-collapsed");
+      sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+      sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть сайдбар" : "Свернуть сайдбар");
+    });
+
+    settingsButton.addEventListener("click", () => settingsPanel.showModal());
+    document.querySelector("#close-settings").addEventListener("click", () => settingsPanel.close());
+    settingsPanel.addEventListener("click", event => {
+      if (event.target === settingsPanel && event.clientX < settingsPanel.getBoundingClientRect().left) {
+        settingsPanel.close();
+      }
+    });
+    for (const setting of viewSettings) {
+      setting.addEventListener("change", () => saveView(setting.dataset.view, setting.checked));
+    }
+    document.querySelector("#new-board").addEventListener("click", () => {
+      const id = createId();
+      updateBoards(list => {
+        const names = new Set(list.map(item => item.title));
+        const base = "Новая доска";
+        let title = base;
+        for (let suffix = 2; names.has(title); suffix += 1) title = `${base} ${suffix}`;
+        return [...list, { id, title }];
+      });
+      selectBoard(id);
+      boardList.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      showRenameForm();
+    });
+    renameButton.addEventListener("click", showRenameForm);
+    document.querySelector("#cancel-rename").addEventListener("click", () => {
+      hideRenameForm();
+      renameButton.focus();
+    });
+    renameInput.addEventListener("input", () => renameInput.setCustomValidity(""));
+    renameForm.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      hideRenameForm();
+      renameButton.focus();
+    });
+    renameForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const title = renameInput.value.trim();
+      if (!title) {
+        renameInput.setCustomValidity("Введи название доски.");
+        renameInput.reportValidity();
+        return;
+      }
+      updateBoards(list => list.map(item => item.id === activeBoardId ? { ...item, title } : item));
+      hideRenameForm();
+      renderBoardList();
+      renameButton.focus();
+      announcement.textContent = "Название доски сохранено.";
+    });
+    function activeSelectionKey() {
+      return cloud ? `${selectionKey}:${cloudOwner}` : selectionKey;
+    }
+
+    function refreshWorkspace(selection = null) {
+      if (cloud) boards = cloud.document.boards.map(({ id, title }) => ({ id, title }));
+      else {
+        try {
+          boards = parseBoards(readStorage(boardsKey));
+        } catch {
+          boards = [firstBoard];
+          storageError.hidden = false;
+        }
+      }
+      try {
+        selection ??= readStorage(activeSelectionKey());
+      } catch {
+        storageError.hidden = false;
+      }
+      activeBoardId = boards.find(item => item.id === selection)?.id ?? boards[0].id;
+      loadTasks();
+      loadView();
+      renderBoardList();
+      render();
+    }
+
+
+    // Sample content is stored apart from the live board.
+    if (readStorage(boardsKey) === null) {
+      writeStorage(boardsKey, JSON.stringify([
+        { id: "main", title: "Портфолио" },
+        { id: "listok", title: "Листок" },
+        { id: "personal", title: "Личное" },
+      ]));
+      writeStorage(storageKey, JSON.stringify([
+        { id: "draft", title: "Собрать черновик кейса", description: "Выбрать экраны для первого просмотра", status: "todo" },
+        { id: "intro", title: "Написать вступление", description: "", status: "todo" },
+        { id: "story", title: "Отрисовать обложку", description: "Проверить, как заголовок читается на телефоне", status: "doing" },
+        { id: "audit", title: "Разобрать материалы", description: "Собраны макеты и заметки", status: "done" },
+        { id: "photos", title: "Добавить фото процесса", description: "Снимки скетчей и ранних вариантов", status: "ideas" },
+      ]));
+    }
+
+    refreshWorkspace();
+  </script>
+</body>
+</html>
