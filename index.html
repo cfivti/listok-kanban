@@ -171,32 +171,132 @@
     .cloud-action:hover { background: #ffffffa6; }
     .cloud-status { margin: 5px 5px 0; color: #536371; font-size: 12px; }
     .cloud-dialog {
-      width: min(390px, calc(100% - 32px));
-      padding: 21px;
-      border: 1px solid #dee6ed;
-      border-radius: 16px;
-      box-shadow: 0 3px 16px rgb(23 43 62 / 16%);
-      color: var(--ink);
+      width: min(400px, calc(100% - 28px));
+      max-height: calc(100dvh - 28px);
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 30px;
+      background: #fff;
+      box-shadow: 0 14px 48px rgb(23 43 62 / 23%);
+      color: #22201e;
     }
     .cloud-dialog::backdrop { background: rgb(24 38 53 / 32%); }
-    .cloud-dialog h2 { margin: 0 0 14px; font-size: 19px; }
-    .cloud-dialog label { display: block; margin-top: 10px; font-size: 13px; }
+    .auth-hero {
+      position: relative;
+      display: grid;
+      min-height: 160px;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      padding: 27px 42px 48px;
+      background: linear-gradient(135deg, #c95f45, #ab4534);
+      color: #fff;
+      text-align: center;
+    }
+    .auth-hero::before, .auth-hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .auth-hero::before { width: 126px; height: 161px; top: 51px; left: -77px; border-radius: 50%; background: #efbd68; transform: rotate(-26deg); }
+    .auth-hero::after { width: 154px; height: 114px; right: -53px; bottom: -46px; border-radius: 50%; background: #72c2a2; transform: rotate(-27deg); }
+    .auth-hero h2 {
+      max-width: 240px;
+      margin: 0;
+      font-size: clamp(26px, 5.7vw, 34px);
+      font-weight: 720;
+      letter-spacing: -.047em;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+    .auth-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffff25;
+      color: #fff;
+      font-size: 23px;
+      line-height: 1;
+    }
+    .auth-close:hover { background: #ffffff43; }
+    .auth-close:focus-visible { outline-color: #fff; }
+    .auth-body {
+      position: relative;
+      margin-top: -22px;
+      padding: 25px clamp(16px, 5vw, 29px) 24px;
+      border-radius: 27px 27px 0 0;
+      background: #fff;
+    }
+    .cloud-dialog form { display: grid; gap: 9px; }
+    .cloud-dialog label { display: block; min-width: 0; }
     .cloud-dialog input {
       display: block;
       width: 100%;
-      margin-top: 4px;
-      padding: 8px;
-      border: 1px solid #cfdce6;
-      border-radius: 7px;
+      min-height: 48px;
+      padding: 10px 17px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #f3f2f1;
+      color: #22201e;
+      font-size: 16px;
     }
-    .cloud-dialog .editor-buttons { margin-top: 15px; }
-    .social-sign-in { display: grid; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-    .social-sign-in .secondary { width: 100%; border-color: var(--line); color: var(--ink); }
-    .cloud-mode-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; }
-    .cloud-mode-actions button { padding: 4px 0; border: 0; background: transparent; color: #345d9e; font-size: 13px; }
-    .cloud-mode-actions button:hover { text-decoration: underline; }
-    .cloud-notice { color: #3a664e; margin: 8px 0 0; font-size: 13px; }
-    .cloud-error { color: #9c3543; margin: 8px 0 0; font-size: 13px; }
+    .cloud-dialog input::placeholder { color: #66635f; }
+    .auth-password-field { position: relative; }
+    .auth-password-field input { padding-inline-end: 54px; }
+    .auth-password-toggle {
+      position: absolute;
+      inset: 0 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 47px;
+      padding: 0;
+      border: 0;
+      border-inline-start: 3px solid #fff;
+      border-radius: 0 999px 999px 0;
+      background: transparent;
+      color: #56534e;
+    }
+    .auth-password-toggle:hover { background: #e9e7e5; }
+    .auth-eye { position: relative; display: grid; place-items: center; width: 14px; height: 10px; border: 1.5px solid; border-radius: 65% 65% 65% 65%; }
+    .auth-eye::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .auth-password-toggle[aria-pressed="true"] .auth-eye::after { content: ""; position: absolute; width: 18px; height: 1.5px; background: currentColor; transform: rotate(-45deg); }
+    .cloud-dialog .auth-submit {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: #201f1e;
+      font-size: 15px;
+    }
+    .cloud-dialog .auth-submit:hover:not(:disabled) { background: #423c37; }
+    .social-sign-in { display: grid; gap: 8px; margin-bottom: 13px; }
+    .social-sign-in .secondary {
+      width: 100%;
+      min-height: 44px;
+      gap: 10px;
+      border: 1px solid #747775;
+      border-radius: 999px;
+      background: #fff;
+      color: #1f1f1f;
+      font: 550 14px/20px "Google Sans", "Segoe UI", sans-serif;
+    }
+    .social-sign-in .secondary:hover:not(:disabled) { background: #f8faff; }
+    .social-sign-in img { width: 18px; height: 18px; object-fit: contain; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin-top: 3px; color: #6b6863; font-size: 13px; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #eeece9; }
+    .cloud-mode-actions { display: grid; justify-items: center; gap: 2px; margin-top: 6px; color: #5a5753; text-align: center; font-size: 13px; }
+    .cloud-mode-actions p { margin: 0; }
+    .cloud-mode-actions button { padding: 4px 0; border: 0; background: transparent; color: #282321; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+    .cloud-mode-actions button:hover { color: #9f4937; }
+    .cloud-notice { color: #3a664e; margin: 2px 4px 0; font-size: 13px; }
+    .cloud-error { color: #9c3543; margin: 2px 4px 0; font-size: 13px; }
+
+    @media (max-height: 570px) {
+      .auth-hero { min-height: 120px; padding-block: 22px 34px; }
+      .auth-body { padding-block: 18px; }
+    }
 
     .board-frame {
       min-width: 0;
@@ -373,8 +473,8 @@
       grid-auto-flow: column;
       flex: 1;
       gap: 12px;
-      margin: 12px -4px -4px;
-      padding: 0 4px 8px;
+      margin: 12px 0 0;
+      padding: 0 0 8px;
       overflow-x: auto;
       scrollbar-width: thin;
     }
@@ -597,6 +697,9 @@
       .board { grid-auto-columns: minmax(210px, 82%); gap: 9px; scroll-snap-type: x proximity; }
       .lane { min-height: 270px; scroll-snap-align: start; }
     }
+    @media (max-width: 695px), (pointer: coarse) {
+      .rename-form input, .editor input, .editor textarea { font-size: 16px; }
+    }
     @media (max-width: 350px) {
       h1 { font-size: 21px; }
     }
@@ -663,26 +766,35 @@
     <label class="view-setting">Описания задач <input type="checkbox" role="switch" data-view="showDescriptions"></label>
   </dialog>
   <dialog class="cloud-dialog" id="cloud-dialog" aria-labelledby="cloud-heading">
-    <h2 id="cloud-heading">Вход в «Листок»</h2>
-    <div class="social-sign-in" id="social-sign-in" hidden>
-      <button class="secondary" type="button" data-provider="google" hidden>Войти через Google</button>
-      <button class="secondary" type="button" data-provider="apple" hidden>Войти через Apple</button>
+    <header class="auth-hero">
+      <h2 id="cloud-heading">Вход в «Листок»</h2>
+      <button class="icon-button auth-close" id="cloud-cancel" type="button" aria-label="Закрыть окно">×</button>
+    </header>
+    <div class="auth-body">
+      <div class="social-sign-in" id="social-sign-in" hidden>
+        <button class="secondary" type="button" data-provider="google" hidden><img src="./google-g.png" alt="" width="18" height="18">Войти через Google</button>
+        <button class="secondary" type="button" data-provider="apple" hidden>Войти через Apple</button>
+        <div class="auth-divider">или</div>
+      </div>
+      <form id="cloud-form">
+        <label id="cloud-name-field" hidden><span class="sr-only">Имя</span><input name="firstName" autocomplete="given-name" maxlength="80" placeholder="Имя" required disabled></label>
+        <label id="cloud-email-field"><span class="sr-only">Почта</span><input name="email" type="email" autocomplete="username" placeholder="Почта" required></label>
+        <div class="auth-password-field" id="cloud-password-field">
+          <label><span class="sr-only" id="cloud-password-label">Пароль</span><input name="password" type="password" autocomplete="current-password" placeholder="Пароль" required></label>
+          <button class="auth-password-toggle" id="cloud-password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false">
+            <span class="auth-eye" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="cloud-error" id="cloud-login-error" role="alert" hidden></p>
+        <p class="cloud-notice" id="cloud-notice" role="status" hidden></p>
+        <button class="primary auth-submit" type="submit">Войти</button>
+        <div class="cloud-mode-actions">
+          <button type="button" data-auth-mode="recover">Забыли пароль?</button>
+          <p id="cloud-register-footer">Нет аккаунта? <button type="button" data-auth-mode="register">Создать аккаунт</button></p>
+          <p id="cloud-login-footer" hidden><span id="cloud-login-prompt">Уже есть аккаунт?</span> <button type="button" data-auth-mode="login">Войти</button></p>
+        </div>
+      </form>
     </div>
-    <form id="cloud-form">
-      <label id="cloud-email-field">Почта <input name="email" type="email" autocomplete="username" required></label>
-      <label id="cloud-password-field"><span id="cloud-password-label">Пароль</span> <input name="password" type="password" autocomplete="current-password" required></label>
-      <p class="cloud-error" id="cloud-login-error" role="alert" hidden></p>
-      <p class="cloud-notice" id="cloud-notice" role="status" hidden></p>
-      <div class="editor-buttons">
-        <button class="primary" type="submit">Войти</button>
-        <button class="secondary" id="cloud-cancel" type="button">Отмена</button>
-      </div>
-      <div class="cloud-mode-actions">
-        <button type="button" data-auth-mode="register">Создать аккаунт</button>
-        <button type="button" data-auth-mode="recover">Забыл пароль</button>
-        <button type="button" data-auth-mode="login" hidden>Назад ко входу</button>
-      </div>
-    </form>
   </dialog>
   <script>
     "use strict";
@@ -1346,12 +1458,20 @@
       const dialog = document.querySelector("#cloud-dialog");
       const loginHeading = document.querySelector("#cloud-heading");
       const form = document.querySelector("#cloud-form");
+      const nameInput = form.elements.firstName;
       const emailInput = form.elements.email;
       const passwordInput = form.elements.password;
+      const nameField = document.querySelector("#cloud-name-field");
       const emailField = document.querySelector("#cloud-email-field");
       const passwordField = document.querySelector("#cloud-password-field");
       const passwordLabel = document.querySelector("#cloud-password-label");
+      const passwordToggle = document.querySelector("#cloud-password-toggle");
       const modeButtons = [...form.querySelectorAll("[data-auth-mode]")];
+      const registerFooter = document.querySelector("#cloud-register-footer");
+      const loginFooter = document.querySelector("#cloud-login-footer");
+      const loginPrompt = document.querySelector("#cloud-login-prompt");
+      const recoverButton = form.querySelector('[data-auth-mode="recover"]');
+      const backButton = form.querySelector('[data-auth-mode="login"]');
       const social = document.querySelector("#social-sign-in");
       const providerButtons = [...social.querySelectorAll("[data-provider]")];
       const loginError = document.querySelector("#cloud-login-error");
@@ -1386,7 +1506,7 @@
       let enabledProviders = [];
       const authModes = {
         login: ["Вход в «Листок»", "Войти"],
-        register: ["Новый аккаунт", "Зарегистрироваться"],
+        register: ["Создать аккаунт", "Создать аккаунт"],
         recover: ["Восстановление пароля", "Отправить ссылку"],
         newPassword: ["Новый пароль", "Сохранить пароль"],
       };
@@ -1482,8 +1602,14 @@
       });
 
       function renderProviders() {
-        social.hidden = loginMode !== "login" || enabledProviders.length === 0;
+        social.hidden = (loginMode !== "login" && loginMode !== "register") || enabledProviders.length === 0;
         for (const button of providerButtons) button.hidden = !enabledProviders.includes(button.dataset.provider);
+      }
+
+      function showPassword(visible) {
+        passwordInput.type = visible ? "text" : "password";
+        passwordToggle.setAttribute("aria-pressed", String(visible));
+        passwordToggle.setAttribute("aria-label", visible ? "Скрыть пароль" : "Показать пароль");
       }
 
       function openLogin(mode) {
@@ -1491,21 +1617,25 @@
         const [heading, buttonText] = authModes[mode];
         loginHeading.textContent = heading;
         submit.textContent = buttonText;
+        nameField.hidden = nameInput.disabled = mode !== "register";
+        nameInput.setCustomValidity("");
         emailField.hidden = emailInput.disabled = mode === "newPassword";
         passwordField.hidden = passwordInput.disabled = mode === "recover";
         passwordLabel.textContent = mode === "newPassword" ? "Новый пароль" : "Пароль";
         passwordInput.autocomplete = mode === "login" ? "current-password" : "new-password";
         passwordInput.minLength = mode === "register" || mode === "newPassword" ? 8 : 0;
-        passwordInput.placeholder = passwordInput.minLength ? "Не менее 8 символов" : "";
+        passwordInput.placeholder = passwordInput.minLength ? "Пароль (от 8 символов)" : "Пароль";
         passwordInput.value = "";
+        showPassword(false);
         loginError.hidden = loginNotice.hidden = true;
-        for (const button of modeButtons) {
-          const back = button.dataset.authMode === "login";
-          button.hidden = mode === "newPassword" || (mode === "login" ? back : !back);
-        }
+        registerFooter.hidden = recoverButton.hidden = mode !== "login";
+        loginFooter.hidden = mode !== "register" && mode !== "recover";
+        loginPrompt.hidden = mode !== "register";
+        backButton.textContent = mode === "recover" ? "Назад ко входу" : "Войти";
         renderProviders();
         if (!dialog.open) dialog.showModal();
-        (emailInput.disabled ? passwordInput : emailInput).focus();
+        const firstInput = mode === "register" ? nameInput : mode === "newPassword" ? passwordInput : emailInput;
+        (window.matchMedia("(pointer: coarse)").matches ? cancel : firstInput).focus({ preventScroll: true });
       }
 
       login.addEventListener("click", () => {
@@ -1522,6 +1652,8 @@
       for (const button of modeButtons) {
         button.addEventListener("click", () => openLogin(button.dataset.authMode));
       }
+      nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
+      passwordToggle.addEventListener("click", () => showPassword(passwordInput.type === "password"));
       function setLoginBusy(busy) {
         submit.disabled = cancel.disabled = busy;
         for (const button of [...providerButtons, ...modeButtons]) button.disabled = busy;
@@ -1570,19 +1702,32 @@
           if (!submit.disabled) void cancelLogin();
         }
       });
-      dialog.addEventListener("close", () => { passwordInput.value = ""; });
+      dialog.addEventListener("close", () => {
+        nameInput.value = passwordInput.value = "";
+        showPassword(false);
+      });
       form.addEventListener("submit", async event => {
         event.preventDefault();
         if (submit.disabled) return;
+        const mode = loginMode;
+        const firstName = nameInput.value.trim();
+        if (mode === "register" && !firstName) {
+          nameInput.setCustomValidity("Введи имя.");
+          nameInput.reportValidity();
+          return;
+        }
         setLoginBusy(true);
         loginError.hidden = loginNotice.hidden = true;
-        const mode = loginMode;
         const email = emailInput.value.trim();
         const password = passwordInput.value;
         try {
           let result;
           if (mode === "register") {
-            result = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+            result = await client.auth.signUp({
+              email,
+              password,
+              options: { emailRedirectTo: redirectTo, data: { first_name: firstName } },
+            });
           } else if (mode === "recover") {
             result = await client.auth.resetPasswordForEmail(email, { redirectTo });
           } else if (mode === "newPassword") {
