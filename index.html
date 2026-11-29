@@ -327,7 +327,41 @@
       border: 1px solid var(--line);
       border-radius: 9px;
     }
-    .board-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .board-name { display: flex; flex: 1 1 9rem; align-items: center; gap: 6px; min-width: 0; }
+    .board-toolbar {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 8px;
+      margin-inline-start: auto;
+    }
+    .board-zoom {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 1px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f8fafb;
+    }
+    .board-zoom button {
+      min-width: 31px;
+      min-height: 32px;
+      padding: 0 5px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .board-zoom button:hover:not(:disabled) { background: #eaf0f3; }
+    .board-zoom button:disabled { opacity: .42; cursor: default; }
+    .board-zoom .zoom-value {
+      min-width: 52px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .zoom-step { display: grid; place-items: center; font-size: 18px; }
     h1 {
       margin: 0;
       overflow-wrap: anywhere;
@@ -487,15 +521,22 @@
     .plus::after { transform: rotate(90deg); }
 
     .board {
-      display: grid;
-      grid-auto-columns: minmax(205px, 1fr);
-      grid-auto-flow: column;
+      display: flex;
       flex: 1;
-      gap: 12px;
+      min-width: 0;
       margin: 12px 0 0;
       padding: 0 0 8px;
       overflow-x: auto;
       scrollbar-width: thin;
+    }
+    .board-grid {
+      display: grid;
+      flex: 1 0 100%;
+      min-width: 0;
+      grid-auto-columns: minmax(205px, 1fr);
+      grid-auto-flow: column;
+      gap: 12px;
+      zoom: var(--board-scale, 1);
     }
     .lane {
       --accent: #63594c;
@@ -713,18 +754,22 @@
       .cloud-controls { padding-top: 4px; }
       .board-frame { min-height: 0; padding: 12px; }
       .page-heading { flex-wrap: wrap; min-height: 60px; padding: 8px 10px; }
-      .board { grid-auto-columns: minmax(210px, 82%); gap: 9px; scroll-snap-type: x proximity; }
+      .page-heading { column-gap: 8px; }
+      .board-zoom button { min-height: 38px; }
+      .board { scroll-snap-type: x proximity; }
+      .board-grid { grid-auto-columns: minmax(210px, min(92%, calc(82% * var(--board-scale, 1)))); gap: 9px; }
       .lane { min-height: 270px; scroll-snap-align: start; }
     }
     @media (max-width: 695px), (pointer: coarse) {
-      .rename-form input, .editor input, .editor textarea { font-size: 16px; }
+      .rename-form input { font-size: 16px; }
+      .editor input, .editor textarea { font-size: max(16px, calc(16px / var(--board-scale, 1))); }
     }
     @media (max-width: 350px) {
       h1 { font-size: 21px; }
     }
     @media (prefers-reduced-motion: reduce) { .lane { transition: none; } }
   </style>
-  <link rel="stylesheet" href="./glass.css">
+  <link rel="stylesheet" href="./glass.css?v=2">
 </head>
 <body>
   <div class="workspace">
@@ -766,12 +811,21 @@
           <button class="primary" type="submit">Сохранить</button>
           <button class="secondary" id="cancel-rename" type="button">Отмена</button>
         </form>
-        <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="Настройки вида" aria-haspopup="dialog" aria-controls="settings-panel">
-          <span class="settings-icon" aria-hidden="true"></span>
-        </button>
+        <div class="board-toolbar">
+          <div class="board-zoom" role="group" aria-label="Масштаб доски">
+            <button class="zoom-step" id="zoom-out" type="button" aria-label="Уменьшить масштаб">−</button>
+            <button class="zoom-value" id="zoom-reset" type="button" aria-label="Масштаб 100%, сбросить" title="Вернуть 100%">100%</button>
+            <button class="zoom-step" id="zoom-in" type="button" aria-label="Увеличить масштаб">+</button>
+          </div>
+          <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="Настройки вида" aria-haspopup="dialog" aria-controls="settings-panel">
+            <span class="settings-icon" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
       <p class="storage-error" id="storage-error" role="alert" hidden>Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка.</p>
-      <div class="board" id="board" role="region" aria-label="Канбан-доска"></div>
+      <div class="board" id="board" role="region" aria-label="Канбан-доска">
+        <div class="board-grid" id="board-grid"></div>
+      </div>
     </main>
     <div class="sr-only" aria-live="polite" id="announcement"></div>
   </div>
@@ -835,6 +889,11 @@
     const boardsKey = "listok-kanban-boards-v1";
     const selectionKey = "listok-kanban-selected-board";
     const viewKey = "listok-kanban-view-v1";
+    const scaleKey = "listok-kanban-scale-v1";
+    const defaultScale = 100;
+    const minimumScale = 80;
+    const maximumScale = 140;
+    const scaleStep = 10;
     const cloudConfig = Object.freeze({
       url: "https://vuctxcpoamxnkiidpoos.supabase.co",
       publishableKey: "sb_publishable_-gjwvzFdVhSVc0XnevKzEw_heX7W_G1",
@@ -843,6 +902,10 @@
     const firstBoard = { id: "main", title: "Мои задачи" };
     const workspace = document.querySelector(".workspace");
     const board = document.querySelector("#board");
+    const boardGrid = document.querySelector("#board-grid");
+    const zoomOut = document.querySelector("#zoom-out");
+    const zoomReset = document.querySelector("#zoom-reset");
+    const zoomIn = document.querySelector("#zoom-in");
     const boardList = document.querySelector("#board-list");
     const sidebarToggle = document.querySelector("#sidebar-toggle");
     const settingsButton = document.querySelector("#board-settings");
@@ -864,6 +927,7 @@
     let activeBoardId = firstBoard.id;
     let tasks = [];
     let view = {};
+    let boardScale = defaultScale;
     let editor = null;
     let drag = null;
     let suppressDragClick = false;
@@ -995,6 +1059,34 @@
         return row;
       });
       boardList.replaceChildren(...items);
+    }
+
+    function loadScale() {
+      try {
+        const saved = Number(readStorage(scaleKey));
+        boardScale = saved >= minimumScale && saved <= maximumScale && saved % scaleStep === 0
+          ? saved
+          : defaultScale;
+      } catch {
+        boardScale = defaultScale;
+      }
+      renderScale();
+    }
+
+    function renderScale() {
+      boardGrid.style.setProperty("--board-scale", boardScale / 100);
+      zoomReset.textContent = `${boardScale}%`;
+      zoomReset.setAttribute("aria-label", `Масштаб ${boardScale}%, сбросить`);
+      zoomOut.disabled = boardScale === minimumScale;
+      zoomIn.disabled = boardScale === maximumScale;
+    }
+
+    function setScale(scale) {
+      boardScale = Math.max(minimumScale, Math.min(maximumScale, scale));
+      if (drag) endDrag();
+      writeStorage(scaleKey, String(boardScale));
+      renderScale();
+      announcement.textContent = `Масштаб доски ${boardScale}%.`;
     }
 
     function loadView() {
@@ -1231,7 +1323,7 @@
       add.append(plus, "Добавить задачу");
       add.addEventListener("click", () => openEditor(status.id));
       lane.append(header, cards, add);
-      board.append(lane);
+      boardGrid.append(lane);
       lanes.set(status.id, { ...status, section: lane, cards, add });
     }
 
@@ -1276,7 +1368,8 @@
         const content = drag.source.querySelector(view.showTitles === false ? ".card-description" : ".card-title");
         drag.preview = element("div", "card drag-preview", content?.getClientRects().length ? content.textContent : "");
         drag.preview.setAttribute("aria-hidden", "true");
-        drag.preview.style.width = `${drag.source.offsetWidth}px`;
+        drag.preview.style.width = `${drag.source.getBoundingClientRect().width}px`;
+        drag.preview.style.fontSize = `${14 * boardScale / 100}px`;
         document.body.append(drag.preview);
         drag.source.classList.add("is-dragging");
         board.classList.add("is-dragging");
@@ -1345,6 +1438,7 @@
     });
 
     window.addEventListener("storage", event => {
+      if (event.key === scaleKey || event.key === null) loadScale();
       if (cloud) return;
       if (event.key === viewKey || event.key === null) {
         loadView();
@@ -1386,6 +1480,9 @@
       sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть сайдбар" : "Свернуть сайдбар");
     });
 
+    zoomOut.addEventListener("click", () => setScale(boardScale - scaleStep));
+    zoomReset.addEventListener("click", () => setScale(defaultScale));
+    zoomIn.addEventListener("click", () => setScale(boardScale + scaleStep));
     settingsButton.addEventListener("click", () => settingsPanel.showModal());
     document.querySelector("#close-settings").addEventListener("click", () => settingsPanel.close());
     settingsPanel.addEventListener("click", event => {
@@ -1872,6 +1969,7 @@
       }, 15000);
     }
 
+    loadScale();
     refreshWorkspace();
     if (cloudConfig.url && cloudConfig.publishableKey) void enableCloud();
   </script>

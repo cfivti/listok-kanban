@@ -99,7 +99,7 @@
   box-shadow: 0 3px 14px rgb(28 48 26 / 11%), inset 0 1px 0 rgb(255 255 251 / 47%);
 }
 :where(html[data-theme="glass"]) .page-heading {
-  min-height: clamp(68px, 7vw, 98px);
+  min-height: clamp(68px, 6vw, 88px);
   padding: 12px 15px 12px 16px;
   border-color: rgb(255 255 249 / 76%);
   border-radius: 12px;
@@ -107,15 +107,19 @@
 }
 :where(html[data-theme="glass"]) h1 { font-size: clamp(25px, 3.2vw, 42px); font-weight: 500; letter-spacing: -.055em; }
 :where(html[data-theme="glass"]) .settings-trigger { width: 38px; height: 38px; border: 1px solid rgb(255 255 248 / 76%); border-radius: 10px; background: rgb(251 252 243 / 48%); }
-:where(html[data-theme="glass"]) .settings-icon::after { background: #f4f5e9; }
+:where(html[data-theme="glass"]) .settings-icon { width: 17px; height: 17px; }
+:where(html[data-theme="glass"]) .settings-icon::after { inset: 5px; background: #f4f5e9; }
+:where(html[data-theme="glass"]) .board-zoom {
+  border-color: rgb(255 255 248 / 76%);
+  border-radius: 10px;
+  background: rgb(251 252 243 / 48%);
+}
+:where(html[data-theme="glass"]) .board-zoom button:hover:not(:disabled) { background: rgb(255 255 247 / 85%); }
 :where(html[data-theme="glass"]) .rename-board { color: #4e6250; }
 :where(html[data-theme="glass"]) .settings-trigger:hover, :where(html[data-theme="glass"]) .rename-board:hover { background: rgb(255 255 247 / 85%); }
 
-:where(html[data-theme="glass"]) .board {
-  gap: 10px;
-  grid-auto-columns: minmax(159px, 1fr);
-  scrollbar-color: #899581 transparent;
-}
+:where(html[data-theme="glass"]) .board { scrollbar-color: #899581 transparent; }
+:where(html[data-theme="glass"]) .board-grid { gap: 10px; grid-auto-columns: minmax(159px, 1fr); }
 :where(html[data-theme="glass"]) .lane {
   --accent: #635642;
   --dot: #ac9674;
@@ -195,7 +199,8 @@
   :where(html[data-theme="glass"]) .board-link-title { overflow: hidden; text-overflow: ellipsis; }
   :where(html[data-theme="glass"]) .board-frame { padding: 8px; }
   :where(html[data-theme="glass"]) .page-heading { min-height: 64px; padding: 8px 10px; }
-  :where(html[data-theme="glass"]) .board { grid-auto-columns: minmax(210px, 82%); gap: 8px; margin-top: 8px; }
+  :where(html[data-theme="glass"]) .board { margin-top: 8px; }
+  :where(html[data-theme="glass"]) .board-grid { grid-auto-columns: minmax(210px, min(92%, calc(82% * var(--board-scale, 1)))); gap: 8px; }
   :where(html[data-theme="glass"]) .lane { min-height: 318px; }
 }
 @media (forced-colors: active) {
