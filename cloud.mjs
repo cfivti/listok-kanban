@@ -2,6 +2,7 @@ const tableName = "listok_workspaces";
 const sdkUrl = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2";
 const sdkIntegrity = "sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u";
 const taskStatuses = new Set(["todo", "doing", "done", "ideas"]);
+const themes = new Set(["blue", "classic", "glass"]);
 const viewFields = ["showIdeas", "showHeadings", "showTitles", "showDescriptions"];
 
 export async function createCloudClient({ url, publishableKey }) {
@@ -54,7 +55,7 @@ export function normalizeDocument(value) {
   const view = Object.fromEntries(viewFields.flatMap(key =>
     typeof value.view?.[key] === "boolean" ? [[key, value.view[key]]] : []
   ));
-  if (value.view?.theme === "classic" || value.view?.theme === "glass") {
+  if (themes.has(value.view?.theme)) {
     view.theme = value.view.theme;
   }
   return {
