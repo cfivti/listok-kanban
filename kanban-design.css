@@ -179,4 +179,146 @@ html[data-theme="blue"] .board.without-titles .card-description { margin-top: 0;
   html[data-theme="blue"] .is-sidebar-collapsed .sidebar-top { margin-bottom: 4px; }
   html[data-theme="blue"] .board-frame { padding: 10px; }
   .workspace .page-heading:has(.rename-form:not([hidden])) { align-items: flex-start; }
+
+  .board-frame {
+    --list-surface: #fff;
+    --list-divider: #e5e9ee;
+    --tab-surface: #eaf0f5;
+    --tab-ink: #45566c;
+    --tab-accent: #4078cd;
+  }
+  html[data-theme="blue"] .board-frame {
+    --list-surface: #f8fafc;
+    --tab-surface: rgb(13 35 59 / 32%);
+    --tab-ink: #fff;
+    --tab-accent: #6e9eff;
+  }
+  html[data-theme="glass"] .board-frame {
+    --list-surface: #f7f8ee;
+    --list-divider: #dde2d4;
+    --tab-surface: rgb(248 250 238 / 48%);
+    --tab-ink: #3c4a3d;
+    --tab-accent: #688972;
+  }
+  .status-tabs {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    margin-top: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .status-tab {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px 10px 0 0;
+    outline-offset: -3px;
+    background: var(--tab-surface);
+    color: var(--tab-ink);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-tab[aria-selected="true"] {
+    background: var(--list-surface);
+    color: var(--ink);
+    box-shadow: inset 0 2px var(--tab-accent);
+  }
+
+  .workspace .board-frame .board { margin-top: 0; padding-bottom: 0; overflow: visible; }
+  .board-frame .board-grid {
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: 0;
+  }
+  .workspace .board-frame .lane {
+    min-height: 260px;
+    padding: 0 11px 12px;
+    border: 0;
+    border-radius: 0 0 12px 12px;
+    background: var(--list-surface);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .workspace .board-frame .lane::before,
+  .workspace .board-frame .lane-head { display: none; }
+  .workspace .board-frame .cards { gap: 0; overflow-x: clip; }
+  .workspace .board-frame .board .card[data-task] {
+    --swipe-action-width: 58px;
+    border: 0;
+    border-bottom: 1px solid var(--list-divider);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+    touch-action: pan-y pinch-zoom;
+  }
+  .board-frame .card-body {
+    position: relative;
+    z-index: 1;
+    background: var(--list-surface);
+    transform: translateX(calc(-1 * var(--swipe-distance, 0px)));
+    transition: transform .17s ease-out;
+  }
+  .board-frame .card:has(.card-actions[open]) { z-index: 3; }
+  .workspace .board-frame .card-text {
+    min-height: 58px;
+    padding: 12px 48px 12px 3px;
+    border-radius: 0;
+    outline-offset: -2px;
+  }
+  .workspace .board-frame .card-title { font-size: 15px; line-height: 1.4; }
+  .workspace .board-frame .card-description { margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .workspace .board-frame .card-actions { top: 7px; right: 0; opacity: 1; }
+  .workspace .board-frame .card-actions summary { width: 44px; height: 44px; }
+  .board-frame .action-list { top: 46px; }
+  .board-frame .editor { margin-block: 8px; }
+  .board-frame .lane .add-card { min-height: 44px; margin-top: 4px; }
+
+  .swipe-action {
+    position: absolute;
+    inset: 4px 0 4px auto;
+    display: grid;
+    place-items: center;
+    width: max(var(--swipe-action-width), var(--swipe-distance, 0px));
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    outline-offset: -3px;
+    background: #2475b8;
+    color: #fff;
+    transition: width .17s ease-out;
+  }
+  .swipe-action[data-destination="done"] { background: #26824c; }
+  .swipe-icon { position: relative; display: block; width: 20px; height: 20px; }
+  .swipe-icon::before, .swipe-icon::after { content: ""; position: absolute; }
+  .swipe-icon::before { top: 9px; left: 2px; width: 15px; border-top: 2px solid; }
+  .swipe-icon::after {
+    top: 6px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid;
+    border-right: 2px solid;
+    transform: rotate(45deg);
+  }
+  .swipe-action[data-destination="done"] .swipe-icon::before { display: none; }
+  .swipe-action[data-destination="done"] .swipe-icon::after {
+    top: 4px;
+    right: 2px;
+    width: 15px;
+    height: 9px;
+    border: solid;
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+  }
+  .is-swiping .card-body, .is-swiping .swipe-action { transition: none; }
+  .is-swipe-armed .swipe-icon { transform: scale(1.18); }
+}
+
+@media (max-width: 695px) and (prefers-reduced-motion: reduce) {
+  .board-frame .card-body, .swipe-action { transition: none; }
 }

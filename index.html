@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf5fa">
   <title>Listok — Personal Kanban Board</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="listok-favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="listok-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
@@ -823,9 +825,6 @@
       .page-heading { flex-wrap: wrap; min-height: 60px; padding: 8px 10px; }
       .page-heading { column-gap: 8px; }
       .board-zoom button { min-height: 38px; }
-      .board { scroll-snap-type: x proximity; }
-      .board-grid { grid-auto-columns: minmax(210px, min(92%, calc(82% * var(--board-scale, 1)))); gap: 9px; }
-      .lane { min-height: 270px; scroll-snap-align: start; }
     }
     @media (max-width: 695px), (pointer: coarse) {
       .rename-form input { font-size: 16px; }
@@ -840,7 +839,7 @@
     }
   </style>
   <link rel="stylesheet" href="./glass.css?v=3">
-  <link rel="stylesheet" href="./kanban-design.css?v=2">
+  <link rel="stylesheet" href="./kanban-design.css?v=3">
 </head>
 <body>
   <div class="workspace">
@@ -897,6 +896,7 @@
         </div>
       </div>
       <p class="storage-error" id="storage-error" role="alert" hidden><span data-i18n="storageError">The browser couldn't save your changes. They'll be available while this tab is open.</span></p>
+      <div class="status-tabs" id="status-tabs" role="tablist" aria-label="Task lists" data-i18n-label="taskLists" hidden></div>
       <div class="board" id="board" role="region" aria-label="Kanban board" data-i18n-label="kanbanBoard">
         <div class="board-grid" id="board-grid"></div>
       </div>
@@ -1015,6 +1015,7 @@
       viewSettings: ["View settings", "Настройки вида"],
       storageError: ["The browser couldn't save your changes. They'll be available while this tab is open.", "Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка."],
       kanbanBoard: ["Kanban board", "Канбан-доска"],
+      taskLists: ["Task lists", "Списки задач"],
       closeSettings: ["Close settings", "Закрыть настройки"],
       theme: ["Theme", "Оформление"],
       blueGlass: ["Blue glass", "Синее стекло"],
@@ -1130,6 +1131,7 @@
         ? "expandSidebar" : "collapseSidebar"));
       for (const [id, lane] of lanes) {
         lane.heading.textContent = t(id);
+        lane.tab.textContent = t(id);
         lane.add.setAttribute("aria-label", t("addToColumn", { column: t(id) }));
         lane.addLabel.textContent = t("addTask");
       }
@@ -1140,6 +1142,7 @@
     }
 
     const statuses = ["todo", "doing", "done", "ideas"];
+    const swipeDestinations = { todo: "doing", doing: "done", done: "todo", ideas: "todo" };
     const storageKey = "listok-kanban-v1";
     const boardsKey = "listok-kanban-boards-v1";
     const selectionKey = "listok-kanban-selected-board";
@@ -1159,6 +1162,8 @@
     const workspace = document.querySelector(".workspace");
     const board = document.querySelector("#board");
     const boardGrid = document.querySelector("#board-grid");
+    const statusTabs = document.querySelector("#status-tabs");
+    const mobileLayout = window.matchMedia("(max-width: 695px)");
     const zoomOut = document.querySelector("#zoom-out");
     const zoomReset = document.querySelector("#zoom-reset");
     const zoomIn = document.querySelector("#zoom-in");
@@ -1188,7 +1193,10 @@
     let boardScale = defaultScale;
     let editor = null;
     let drag = null;
-    let suppressDragClick = false;
+    let activeStatus = statuses[0];
+    let swipe = null;
+    let openedSwipe = null;
+    let suppressBoardClick = false;
     let cloud = null;
     let cloudOwner = null;
 
@@ -1343,6 +1351,7 @@
     function setScale(scale) {
       boardScale = Math.max(minimumScale, Math.min(maximumScale, scale));
       if (drag) endDrag();
+      closeSwipe();
       writeStorage(scaleKey, String(boardScale));
       renderScale();
       announcement.textContent = t("zoomAnnounce", { scale: boardScale });
@@ -1366,8 +1375,34 @@
       board.classList.toggle("without-headings", view.showHeadings === false);
       board.classList.toggle("without-titles", view.showTitles === false);
       board.classList.toggle("without-descriptions", view.showDescriptions === false);
-      lanes.get("ideas").section.hidden = view.showIdeas === false && editor?.status !== "ideas";
+      renderLists();
       for (const setting of viewSettings) setting.checked = view[setting.dataset.view] !== false;
+    }
+
+    function renderLists() {
+      const mobile = mobileLayout.matches;
+      const showIdeas = view.showIdeas !== false || editor?.status === "ideas";
+      if (!showIdeas && activeStatus === "ideas") activeStatus = "todo";
+      statusTabs.hidden = !mobile;
+      for (const [status, { section, heading, tab }] of lanes) {
+        const available = status !== "ideas" || showIdeas;
+        const selected = status === activeStatus;
+        tab.hidden = !available;
+        tab.tabIndex = selected ? 0 : -1;
+        tab.setAttribute("aria-selected", String(selected));
+        section.hidden = !available || (mobile && !selected);
+        if (mobile) section.setAttribute("role", "tabpanel");
+        else section.removeAttribute("role");
+        section.setAttribute("aria-labelledby", mobile ? tab.id : heading.id);
+      }
+    }
+
+    function selectStatus(status) {
+      if (status === activeStatus || lanes.get(status).tab.hidden) return;
+      closeSwipe();
+      closeActions();
+      activeStatus = status;
+      renderLists();
     }
 
     function saveView(key, value) {
@@ -1408,13 +1443,16 @@
       loadTasks();
       editor = draftTasks.get(id) ?? null;
       reconcileDraft();
+      activeStatus = editor?.status ?? "todo";
       hideRenameForm();
       renderBoardList();
       render();
     }
 
     function focusTask(id) {
-      board.querySelector(`[data-task="${CSS.escape(id)}"] .card-text`)?.focus();
+      const text = board.querySelector(`[data-task="${CSS.escape(id)}"] .card-text`);
+      if (text?.getClientRects().length) text.focus();
+      else if (mobileLayout.matches) lanes.get(activeStatus).tab.focus({ preventScroll: true });
     }
 
     function moveTask(id, status, target = null, after = false) {
@@ -1444,12 +1482,18 @@
         text.setAttribute("aria-describedby", description.id);
         text.append(description);
       }
-      text.addEventListener("click", () => openEditor(task.status, task.id));
+      text.addEventListener("click", () => {
+        if (openedSwipe === card) closeSwipe();
+        else openEditor(task.status, task.id);
+      });
 
       const actions = element("details", "card-actions");
       const trigger = element("summary", "", "⋯");
       trigger.setAttribute("aria-label", t("taskActions", { title: task.title }));
-      trigger.addEventListener("click", () => closeActions(actions));
+      trigger.addEventListener("click", () => {
+        closeSwipe();
+        closeActions(actions);
+      });
       const menu = element("div", "action-list");
 
       for (const status of statuses) {
@@ -1471,12 +1515,29 @@
       });
       menu.append(remove);
       actions.append(trigger, menu);
-      card.append(text, actions);
+
+      if (mobileLayout.matches) {
+        const destination = swipeDestinations[task.status];
+        const move = element("button", "swipe-action");
+        move.dataset.destination = destination;
+        move.setAttribute("aria-label", t("move_" + destination));
+        setSwipeActionAvailable(move, false);
+        move.addEventListener("click", () => moveTask(task.id, destination));
+        const icon = element("span", "swipe-icon");
+        icon.setAttribute("aria-hidden", "true");
+        move.append(icon);
+        const body = element("div", "card-body");
+        body.append(text, actions);
+        card.append(move, body);
+      } else {
+        card.append(text, actions);
+      }
       return card;
     }
 
     function openEditor(status, id = null) {
       if (editor) {
+        if (mobileLayout.matches) selectStatus(editor.status);
         board.querySelector(".editor input")?.focus();
         return;
       }
@@ -1563,6 +1624,7 @@
     }
 
     function render() {
+      closeSwipe();
       renderView();
       for (const [status, lane] of lanes) {
         const items = tasks.filter(task => task.status === status);
@@ -1583,6 +1645,14 @@
     for (const status of statuses) {
       const lane = element("section", "lane");
       lane.dataset.status = status;
+      lane.id = "list-" + status;
+      const tab = element("button", "status-tab", t(status));
+      tab.id = "tab-" + status;
+      tab.dataset.status = status;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", lane.id);
+      tab.addEventListener("click", () => selectStatus(status));
+      statusTabs.append(tab);
       const header = element("div", "lane-head");
       const heading = element("h2", "", t(status));
       heading.id = "heading-" + status;
@@ -1598,7 +1668,116 @@
       add.addEventListener("click", () => openEditor(status));
       lane.append(header, cards, add);
       boardGrid.append(lane);
-      lanes.set(status, { section: lane, cards, heading, add, addLabel });
+      lanes.set(status, { section: lane, cards, heading, add, addLabel, tab });
+    }
+
+    statusTabs.addEventListener("keydown", event => {
+      const tabs = [...statusTabs.children].filter(tab => !tab.hidden);
+      const current = tabs.indexOf(event.target);
+      if (current < 0) return;
+      let next;
+      switch (event.key) {
+        case "ArrowRight": next = (current + 1) % tabs.length; break;
+        case "ArrowLeft": next = (current + tabs.length - 1) % tabs.length; break;
+        case "Home": next = 0; break;
+        case "End": next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      selectStatus(tabs[next].dataset.status);
+      tabs[next].focus();
+    });
+
+    mobileLayout.addEventListener("change", () => {
+      if (drag) endDrag();
+      if (mobileLayout.matches && editor) activeStatus = editor.status;
+      const editing = document.activeElement.closest(".editor");
+      const field = editing ? document.activeElement.tagName.toLowerCase() : "";
+      render();
+      if (field) board.querySelector(`.editor ${field}`)?.focus({ preventScroll: true });
+    });
+
+    function setSwipeActionAvailable(action, available) {
+      action.inert = !available;
+      action.setAttribute("aria-hidden", String(!available));
+    }
+
+    function closeSwipe() {
+      if (swipe) {
+        swipe.source.classList.remove("is-swiping", "is-swipe-armed");
+        swipe.source.style.removeProperty("--swipe-distance");
+        swipe = null;
+      }
+      if (!openedSwipe) return;
+      openedSwipe.style.removeProperty("--swipe-distance");
+      setSwipeActionAvailable(openedSwipe.querySelector(".swipe-action"), false);
+      openedSwipe = null;
+    }
+
+    function startSwipe(event, source) {
+      if (swipe) return;
+      if (openedSwipe && openedSwipe !== source) closeSwipe();
+      if (!source || editor || event.target.closest(".action-list, .swipe-action")) return;
+      const bounds = source.getBoundingClientRect();
+      const isOpen = openedSwipe === source;
+      if (!isOpen && event.clientX < bounds.left + bounds.width / 2) return;
+
+      const action = source.querySelector(".swipe-action");
+      const scale = boardScale / 100;
+      const width = parseFloat(getComputedStyle(source).getPropertyValue("--swipe-action-width"));
+      swipe = {
+        source, action, scale, width,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startOffset: isOpen ? width : 0,
+        limit: bounds.width * .68 / scale,
+        commitDistance: Math.min(160, bounds.width * .46) / scale,
+        distance: isOpen ? width : 0,
+        tracking: false,
+      };
+    }
+
+    function trackSwipe(event) {
+      const travel = swipe.startX - event.clientX;
+      const vertical = Math.abs(event.clientY - swipe.startY);
+      const horizontal = Math.abs(travel);
+      if (!swipe.tracking) {
+        if ((vertical >= 9 && vertical >= horizontal) || (travel <= -9 && !swipe.startOffset)) {
+          swipe = null;
+          return;
+        }
+        if (horizontal < 9 || horizontal <= vertical) return;
+        closeActions();
+        swipe.source.setPointerCapture(event.pointerId);
+        swipe.source.classList.add("is-swiping");
+        setSwipeActionAvailable(swipe.action, false);
+        swipe.tracking = true;
+      }
+      swipe.distance = Math.max(0, Math.min(swipe.limit, swipe.startOffset + travel / swipe.scale));
+      swipe.source.style.setProperty("--swipe-distance", `${swipe.distance}px`);
+      swipe.source.classList.toggle("is-swipe-armed", swipe.distance >= swipe.commitDistance);
+    }
+
+    function finishSwipe(canceled = false) {
+      const { source, action, width, distance, commitDistance, startOffset, tracking } = swipe;
+      swipe = null;
+      if (!tracking) return;
+      suppressBoardClick = !canceled;
+      source.classList.remove("is-swiping", "is-swipe-armed");
+      if (!canceled && distance >= commitDistance) {
+        moveTask(source.dataset.task, action.dataset.destination);
+        return;
+      }
+      const reveal = canceled ? startOffset > 0 : distance >= width * .45;
+      if (reveal) {
+        source.style.setProperty("--swipe-distance", `${width}px`);
+        setSwipeActionAvailable(action, true);
+        openedSwipe = source;
+      } else {
+        source.style.removeProperty("--swipe-distance");
+        openedSwipe = null;
+      }
     }
 
     function clearDropMark() {
@@ -1618,9 +1797,14 @@
     }
 
     board.addEventListener("pointerdown", event => {
-      suppressDragClick = false;
+      if (event.button !== 0 || !event.isPrimary) return;
+      suppressBoardClick = false;
       const source = event.target.closest(".card[data-task]");
-      if (!source || event.target.closest(".card-actions") || editor || drag || event.button !== 0 || !event.isPrimary) return;
+      if (mobileLayout.matches) {
+        startSwipe(event, source);
+        return;
+      }
+      if (!source || event.target.closest(".card-actions") || editor || drag) return;
       drag = {
         pointerId: event.pointerId,
         source,
@@ -1668,6 +1852,10 @@
     }
 
     window.addEventListener("pointermove", event => {
+      if (swipe?.pointerId === event.pointerId) {
+        trackSwipe(event);
+        return;
+      }
       if (drag?.pointerId !== event.pointerId) return;
       if (drag.preview) {
         const edge = board.getBoundingClientRect();
@@ -1678,32 +1866,44 @@
     });
 
     window.addEventListener("pointerup", event => {
+      if (swipe?.pointerId === event.pointerId) {
+        finishSwipe();
+        return;
+      }
       if (drag?.pointerId !== event.pointerId) return;
-      suppressDragClick = Boolean(drag.preview);
-      if (suppressDragClick) trackDrag(event);
+      suppressBoardClick = Boolean(drag.preview);
+      if (suppressBoardClick) trackDrag(event);
       const { source, lane, target, after } = drag;
       endDrag();
       if (lane) moveTask(source.dataset.task, lane.dataset.status, target?.dataset.task, after);
     });
     window.addEventListener("pointercancel", event => {
+      if (swipe?.pointerId === event.pointerId) finishSwipe(true);
       if (drag?.pointerId === event.pointerId) endDrag();
     });
     board.addEventListener("lostpointercapture", event => {
+      if (swipe?.pointerId === event.pointerId && event.target === swipe.source) finishSwipe(true);
       if (drag?.pointerId === event.pointerId && event.target === drag.source) endDrag();
     });
     board.addEventListener("click", event => {
-      if (!suppressDragClick || event.detail === 0) return;
-      suppressDragClick = false;
+      if (!suppressBoardClick || event.detail === 0) return;
+      suppressBoardClick = false;
       event.stopImmediatePropagation();
       event.preventDefault();
     }, true);
 
     document.addEventListener("click", event => {
+      if (openedSwipe && !openedSwipe.contains(event.target)) closeSwipe();
       if (!event.target.closest(".card-actions")) closeActions();
     });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       if (drag) endDrag();
+      if (swipe || openedSwipe) {
+        const text = (swipe?.source ?? openedSwipe).querySelector(".card-text");
+        closeSwipe();
+        text.focus({ preventScroll: true });
+      }
       const open = board.querySelector(".card-actions[open]");
       if (open) {
         closeActions();
@@ -1986,7 +2186,7 @@
 
       async function refreshCloud() {
         const current = cloud;
-        const idle = () => current === cloud && !editor && !drag && renameForm.hidden;
+        const idle = () => current === cloud && !editor && !drag && !swipe && renameForm.hidden;
         if (!current || checking || !idle() || current.pending) return;
         checking = true;
         try {
