@@ -1495,6 +1495,15 @@
       else lanes.get(status).add.focus();
     }
 
+    function replaceTypedDash(event) {
+      if (event.isComposing || event.inputType !== "insertText" || event.data !== "-") return;
+      const field = event.currentTarget;
+      const caret = field.selectionStart;
+      if (caret >= 2 && field.value.slice(caret - 2, caret) === "--") {
+        field.setRangeText("—", caret - 2, caret, "end");
+      }
+    }
+
     function makeEditor() {
       const form = element("form", "editor");
       const title = element("input");
@@ -1520,11 +1529,15 @@
       controls.append(confirm, cancel);
       form.append(title, description, controls);
 
-      title.addEventListener("input", () => {
+      title.addEventListener("input", event => {
+        replaceTypedDash(event);
         editor.title = title.value;
         confirm.disabled = !title.value.trim();
       });
-      description.addEventListener("input", () => { editor.description = description.value; });
+      description.addEventListener("input", event => {
+        replaceTypedDash(event);
+        editor.description = description.value;
+      });
       form.addEventListener("submit", event => {
         event.preventDefault();
         const name = title.value.trim();
@@ -1782,7 +1795,10 @@
       hideRenameForm();
       renameButton.focus();
     });
-    renameInput.addEventListener("input", () => renameInput.setCustomValidity(""));
+    renameInput.addEventListener("input", event => {
+      replaceTypedDash(event);
+      renameInput.setCustomValidity("");
+    });
     renameForm.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       event.preventDefault();
