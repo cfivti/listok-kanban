@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a1a889">
-  <title>Листок · Матовое стекло</title>
+  <title>Listok | Frosted Glass</title>
   <style>
     :root {
       color-scheme: light;
@@ -908,22 +908,23 @@
       .workspace, .board-frame, .page-heading, .lane, .card, .editor, .settings-panel { border: 1px solid CanvasText; }
       .board-link[aria-current], .view-setting input:checked { outline: 1px solid Highlight; }
     }
-
+
+
   </style>
 </head>
 <body>
   <div class="workspace">
-    <aside class="sidebar" aria-label="Панель досок">
+    <aside class="sidebar" aria-label="Boards Sidebar">
       <div class="sidebar-top">
-        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Листок</span>
-        <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Свернуть сайдбар" aria-expanded="true" aria-controls="sidebar-content">
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Listok</span>
+        <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Collapse Sidebar" aria-expanded="true" aria-controls="sidebar-content">
           <span class="sidebar-icon" aria-hidden="true"></span>
         </button>
       </div>
       <div class="sidebar-content" id="sidebar-content">
         <div class="sidebar-heading">
-          <h2 id="boards-heading">Доски</h2>
-          <button class="new-board" id="new-board" type="button" aria-label="Новая доска" title="Новая доска"><span class="plus" aria-hidden="true"></span></button>
+          <h2 id="boards-heading">Boards</h2>
+          <button class="new-board" id="new-board" type="button" aria-label="New Board" title="New Board"><span class="plus" aria-hidden="true"></span></button>
         </div>
         <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
       </div>
@@ -931,49 +932,96 @@
     <main class="board-frame">
       <div class="page-heading">
         <div class="board-name" id="board-name">
-          <h1 id="board-title">Мои задачи</h1>
-          <button class="rename-board" id="rename-board" type="button" aria-label="Переименовать доску">
+          <h1 id="board-title">My Tasks</h1>
+          <button class="rename-board" id="rename-board" type="button" aria-label="Rename Board">
             <span class="pencil" aria-hidden="true"></span>
           </button>
         </div>
         <form class="rename-form" id="rename-form" hidden>
-          <input id="rename-input" aria-label="Название доски" maxlength="80" required>
-          <button class="primary" type="submit">Сохранить</button>
-          <button class="secondary" id="cancel-rename" type="button">Отмена</button>
+          <input id="rename-input" aria-label="Board Name" maxlength="80" required>
+          <button class="primary" type="submit">Save</button>
+          <button class="secondary" id="cancel-rename" type="button">Cancel</button>
         </form>
-        <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="Настройки вида" aria-haspopup="dialog" aria-controls="settings-panel">
+        <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="View Settings" aria-haspopup="dialog" aria-controls="settings-panel">
           <span class="settings-icon" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="storage-error" id="storage-error" role="alert" hidden>Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка.</p>
-      <div class="board" id="board" role="region" aria-label="Канбан-доска"></div>
+      <p class="storage-error" id="storage-error" role="alert" hidden>Your browser could not save your changes. They will stay available while this tab is open.</p>
+      <div class="board" id="board" role="region" aria-label="Kanban Board"></div>
     </main>
     <div class="sr-only" aria-live="polite" id="announcement"></div>
   </div>
   <dialog class="settings-panel" id="settings-panel" aria-labelledby="settings-heading">
     <div class="settings-heading">
-      <h2 id="settings-heading">Настройки вида</h2>
-      <button class="icon-button" id="close-settings" type="button" aria-label="Закрыть настройки">×</button>
+      <h2 id="settings-heading">View Settings</h2>
+      <button class="icon-button" id="close-settings" type="button" aria-label="Close Settings">×</button>
     </div>
-    <label class="view-setting">Колонка «Идеи» <input type="checkbox" role="switch" data-view="showIdeas"></label>
-    <label class="view-setting">Заголовки колонок <input type="checkbox" role="switch" data-view="showHeadings"></label>
-    <label class="view-setting">Названия задач <input type="checkbox" role="switch" data-view="showTitles"></label>
-    <label class="view-setting">Описания задач <input type="checkbox" role="switch" data-view="showDescriptions"></label>
+    <label class="view-setting">Ideas Column <input type="checkbox" role="switch" data-view="showIdeas"></label>
+    <label class="view-setting">Column Headings <input type="checkbox" role="switch" data-view="showHeadings"></label>
+    <label class="view-setting">Task Titles <input type="checkbox" role="switch" data-view="showTitles"></label>
+    <label class="view-setting">Task Descriptions <input type="checkbox" role="switch" data-view="showDescriptions"></label>
   </dialog>
   <script>
     "use strict";
 
     const statuses = [
-      { id: "todo", title: "Задачи", destination: "Переместить в задачи" },
-      { id: "doing", title: "В процессе", destination: "Переместить в процесс" },
-      { id: "done", title: "Закрытые", destination: "Закрыть задачу" },
-      { id: "ideas", title: "Идеи", destination: "Переместить в идеи" },
+      { id: "todo", title: "To Do", destination: "Move to To Do" },
+      { id: "doing", title: "In Progress", destination: "Move to In Progress" },
+      { id: "done", title: "Done", destination: "Mark as Done" },
+      { id: "ideas", title: "Ideas", destination: "Move to Ideas" },
     ];
     const storageKey = "listok-glass-preview-v1";
     const boardsKey = "listok-glass-preview-boards-v1";
     const selectionKey = "listok-glass-preview-selected-board";
     const viewKey = "listok-glass-preview-view-v1";
-    const firstBoard = { id: "main", title: "Мои задачи" };
+    const firstBoard = { id: "main", title: "My Tasks" };
+    const sampleBoards = [
+      { id: "main", title: "Portfolio", legacyTitle: "Портфолио" },
+      { id: "listok", title: "Listok", legacyTitle: "Листок" },
+      { id: "personal", title: "Personal", legacyTitle: "Личное" },
+    ];
+    const sampleTasks = [
+      {
+        id: "draft",
+        title: "Draft the case study",
+        description: "Pick screens for the first review",
+        status: "todo",
+        legacyTitle: "Собрать черновик кейса",
+        legacyDescription: "Выбрать экраны для первого просмотра",
+      },
+      {
+        id: "intro",
+        title: "Write the introduction",
+        description: "",
+        status: "todo",
+        legacyTitle: "Написать вступление",
+        legacyDescription: "",
+      },
+      {
+        id: "story",
+        title: "Design the cover",
+        description: "Check whether the title is easy to read on a phone",
+        status: "doing",
+        legacyTitle: "Отрисовать обложку",
+        legacyDescription: "Проверить, как заголовок читается на телефоне",
+      },
+      {
+        id: "audit",
+        title: "Review the materials",
+        description: "Mockups and notes are ready",
+        status: "done",
+        legacyTitle: "Разобрать материалы",
+        legacyDescription: "Собраны макеты и заметки",
+      },
+      {
+        id: "photos",
+        title: "Add process photos",
+        description: "Photos of sketches and early versions",
+        status: "ideas",
+        legacyTitle: "Добавить фото процесса",
+        legacyDescription: "Снимки скетчей и ранних вариантов",
+      },
+    ];
     const workspace = document.querySelector(".workspace");
     const board = document.querySelector("#board");
     const boardList = document.querySelector("#board-list");
@@ -1019,6 +1067,10 @@
             !lanes.has(task.status)) return false;
         ids.add(task.id);
         return true;
+      }).map(task => {
+        const sample = sampleTasks.find(item => item.id === task.id && item.legacyTitle === task.title &&
+          item.legacyDescription === task.description);
+        return sample ? { ...task, title: sample.title, description: sample.description } : task;
       });
     }
 
@@ -1028,7 +1080,8 @@
       const names = new Map();
       for (const item of data) {
         if (typeof item?.id === "string" && item.id && typeof item.title === "string" && item.title.trim()) {
-          names.set(item.id, item.title);
+          const sample = sampleBoards.find(board => board.id === item.id && board.legacyTitle === item.title);
+          names.set(item.id, sample?.title ?? item.title);
         }
       }
       const mainTitle = names.get(firstBoard.id) ?? firstBoard.title;
@@ -1207,7 +1260,7 @@
       save();
       render();
       focusTask(id);
-      announcement.textContent = `Задача «${task.title}» перемещена в колонку «${lanes.get(status).title}».`;
+      announcement.textContent = `Moved “${task.title}” to ${lanes.get(status).title}.`;
     }
 
     function makeCard(task) {
@@ -1215,7 +1268,7 @@
       card.dataset.task = task.id;
 
       const text = element("button", "card-text");
-      text.setAttribute("aria-label", `Редактировать задачу «${task.title}»`);
+      text.setAttribute("aria-label", `Edit “${task.title}”`);
       text.append(element("span", "card-title", task.title));
       if (task.description) {
         const description = element("span", "card-description", task.description);
@@ -1227,7 +1280,7 @@
 
       const actions = element("details", "card-actions");
       const trigger = element("summary", "", "⋯");
-      trigger.setAttribute("aria-label", `Действия с задачей «${task.title}»`);
+      trigger.setAttribute("aria-label", `Actions for “${task.title}”`);
       trigger.addEventListener("click", () => closeActions(actions));
       const menu = element("div", "action-list");
 
@@ -1238,15 +1291,15 @@
         menu.append(move);
       }
 
-      const remove = element("button", "delete", "Удалить задачу");
+      const remove = element("button", "delete", "Delete Task");
       remove.addEventListener("click", () => {
-        if (!window.confirm(`Удалить задачу «${task.title}»?`)) return;
+        if (!window.confirm(`Delete “${task.title}”?`)) return;
         if (editor?.id === task.id) editor = null;
         tasks = tasks.filter(item => item.id !== task.id);
         save();
         render();
         lanes.get(task.status).add.focus();
-        announcement.textContent = "Задача удалена.";
+        announcement.textContent = "Task deleted.";
       });
       menu.append(remove);
       actions.append(trigger, menu);
@@ -1280,21 +1333,21 @@
       title.type = "text";
       title.required = true;
       title.maxLength = 180;
-      title.placeholder = "Название задачи";
+      title.placeholder = "Task Title";
       title.setAttribute("aria-label", title.placeholder);
       title.value = editor.title;
 
       const description = element("textarea");
       description.rows = 2;
-      description.placeholder = "Описание (необязательно)";
+      description.placeholder = "Description (optional)";
       description.setAttribute("aria-label", description.placeholder);
       description.value = editor.description;
 
       const controls = element("div", "editor-buttons");
-      const confirm = element("button", "primary", editor.id ? "Сохранить" : "Добавить");
+      const confirm = element("button", "primary", editor.id ? "Save" : "Add");
       confirm.type = "submit";
       confirm.disabled = !title.value.trim();
-      const cancel = element("button", "secondary", "Отмена");
+      const cancel = element("button", "secondary", "Cancel");
       cancel.addEventListener("click", closeEditor);
       controls.append(confirm, cancel);
       form.append(title, description, controls);
@@ -1317,7 +1370,7 @@
         save();
         render();
         focusTask(id);
-        announcement.textContent = current ? "Задача сохранена." : "Задача добавлена.";
+        announcement.textContent = current ? "Task saved." : "Task added.";
       });
       form.addEventListener("keydown", event => {
         if (event.key === "Escape") {
@@ -1356,10 +1409,10 @@
       header.append(heading);
       const cards = element("div", "cards");
       const add = element("button", "add-card");
-      add.setAttribute("aria-label", `Добавить задачу в колонку «${status.title}»`);
+      add.setAttribute("aria-label", `Add a task to ${status.title}`);
       const plus = element("span", "plus");
       plus.setAttribute("aria-hidden", "true");
-      add.append(plus, "Добавить задачу");
+      add.append(plus, "Add Task");
       add.addEventListener("click", () => openEditor(status.id));
       lane.append(header, cards, add);
       board.append(lane);
@@ -1514,7 +1567,7 @@
     sidebarToggle.addEventListener("click", () => {
       const collapsed = workspace.classList.toggle("is-sidebar-collapsed");
       sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-      sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть сайдбар" : "Свернуть сайдбар");
+      sidebarToggle.setAttribute("aria-label", collapsed ? "Expand Sidebar" : "Collapse Sidebar");
     });
 
     settingsButton.addEventListener("click", () => settingsPanel.showModal());
@@ -1531,7 +1584,7 @@
       const id = createId();
       updateBoards(list => {
         const names = new Set(list.map(item => item.title));
-        const base = "Новая доска";
+        const base = "New Board";
         let title = base;
         for (let suffix = 2; names.has(title); suffix += 1) title = `${base} ${suffix}`;
         return [...list, { id, title }];
@@ -1556,7 +1609,7 @@
       event.preventDefault();
       const title = renameInput.value.trim();
       if (!title) {
-        renameInput.setCustomValidity("Введи название доски.");
+        renameInput.setCustomValidity("Enter a board name.");
         renameInput.reportValidity();
         return;
       }
@@ -1564,7 +1617,7 @@
       hideRenameForm();
       renderBoardList();
       renameButton.focus();
-      announcement.textContent = "Название доски сохранено.";
+      announcement.textContent = "Board name saved.";
     });
     function activeSelectionKey() {
       return cloud ? `${selectionKey}:${cloudOwner}` : selectionKey;
@@ -1595,18 +1648,10 @@
 
     // Sample content is stored apart from the live board.
     if (readStorage(boardsKey) === null) {
-      writeStorage(boardsKey, JSON.stringify([
-        { id: "main", title: "Портфолио" },
-        { id: "listok", title: "Листок" },
-        { id: "personal", title: "Личное" },
-      ]));
-      writeStorage(storageKey, JSON.stringify([
-        { id: "draft", title: "Собрать черновик кейса", description: "Выбрать экраны для первого просмотра", status: "todo" },
-        { id: "intro", title: "Написать вступление", description: "", status: "todo" },
-        { id: "story", title: "Отрисовать обложку", description: "Проверить, как заголовок читается на телефоне", status: "doing" },
-        { id: "audit", title: "Разобрать материалы", description: "Собраны макеты и заметки", status: "done" },
-        { id: "photos", title: "Добавить фото процесса", description: "Снимки скетчей и ранних вариантов", status: "ideas" },
-      ]));
+      writeStorage(boardsKey, JSON.stringify(sampleBoards.map(({ id, title }) => ({ id, title }))));
+      writeStorage(storageKey, JSON.stringify(sampleTasks.map(({ id, title, description, status }) =>
+        ({ id, title, description, status })
+      )));
     }
 
     refreshWorkspace();

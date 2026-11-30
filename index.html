@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf5fa">
-  <title>Листок — личная канбан-доска</title>
+  <title>Listok — Personal Kanban Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap">
@@ -514,6 +514,34 @@
       color: var(--ink);
       font-size: 16px;
     }
+    .admin-settings { border-top: 1px solid var(--line); }
+    .admin-settings h3 { margin: 16px 0 7px; font-size: 14px; font-weight: 500; }
+    .signup-admin { border-top: 1px solid var(--line); padding: 14px 0; }
+    .signup-admin summary { cursor: pointer; }
+    .signup-admin p { color: var(--muted); font-size: 13px; }
+    .signup-admin-form { display: flex; gap: 8px; }
+    .signup-admin-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .signup-admin-list { list-style: none; margin: 12px 0 0; padding: 0; }
+    .signup-admin-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .signup-admin-list span { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+    .signup-admin-list button { flex: 0 0 auto; }
+    .signup-admin-list button:disabled { opacity: .55; cursor: default; }
     .view-setting input {
       appearance: none;
       position: relative;
@@ -824,10 +852,10 @@
 </head>
 <body>
   <div class="workspace">
-    <aside class="sidebar" aria-label="Панель досок">
+    <aside class="sidebar" aria-label="Boards panel" data-i18n-label="boardsPanel">
       <div class="sidebar-top">
         <span class="brand"><span class="brand-mark" aria-hidden="true"></span>plan.ru</span>
-        <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Свернуть сайдбар" aria-expanded="true" aria-controls="sidebar-content">
+        <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" data-i18n-label="collapseSidebar" aria-expanded="true" aria-controls="sidebar-content">
           <span class="sidebar-icon" aria-hidden="true"></span>
         </button>
       </div>
@@ -835,21 +863,21 @@
         <div class="sidebar-fold">
           <div class="sidebar-fold-clip">
             <div class="sidebar-heading">
-              <h2 id="boards-heading">Доски</h2>
-              <button class="new-board" id="new-board" type="button" aria-label="New — новая доска">New</button>
+              <h2 id="boards-heading"><span data-i18n="boards">Boards</span></h2>
+              <button class="new-board" id="new-board" type="button" aria-label="New board" data-i18n-label="newBoardButton"><span data-i18n="newBoardLabel">New</span></button>
             </div>
           </div>
         </div>
         <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
         <div class="sidebar-fold sidebar-footer">
           <div class="sidebar-fold-clip">
-            <section class="cloud-controls" id="cloud-controls" aria-label="Синхронизация" hidden>
+            <section class="cloud-controls" id="cloud-controls" aria-label="Sync" data-i18n-label="cloudSync" hidden>
               <div class="cloud-actions">
-                <button class="cloud-action" id="cloud-login" type="button">Войти</button>
-                <button class="cloud-action" id="cloud-logout" type="button" hidden>Выйти</button>
-                <button class="cloud-action" id="cloud-import" type="button" hidden>Перенести локальные доски</button>
-                <button class="cloud-action" id="cloud-retry" type="button" hidden>Повторить</button>
-                <button class="cloud-action" id="cloud-reload" type="button" hidden>Загрузить облачную версию</button>
+                <button class="cloud-action" id="cloud-login" type="button"><span data-i18n="login">Sign in</span></button>
+                <button class="cloud-action" id="cloud-logout" type="button" hidden><span data-i18n="logout">Sign out</span></button>
+                <button class="cloud-action" id="cloud-import" type="button" hidden><span data-i18n="importBoards">Import local boards</span></button>
+                <button class="cloud-action" id="cloud-retry" type="button" hidden><span data-i18n="retry">Retry</span></button>
+                <button class="cloud-action" id="cloud-reload" type="button" hidden><span data-i18n="loadCloud">Load cloud version</span></button>
               </div>
               <p class="cloud-status" id="cloud-status" role="status" hidden></p>
             </section>
@@ -860,29 +888,29 @@
     <main class="board-frame">
       <div class="page-heading">
         <div class="board-name" id="board-name">
-          <h1 id="board-title">Мои задачи</h1>
-          <button class="rename-board" id="rename-board" type="button" aria-label="Переименовать доску">
+          <h1 id="board-title">My Tasks</h1>
+          <button class="rename-board" id="rename-board" type="button" aria-label="Rename board" data-i18n-label="renameBoard">
             <span class="pencil" aria-hidden="true"></span>
           </button>
         </div>
         <form class="rename-form" id="rename-form" hidden>
-          <input id="rename-input" aria-label="Название доски" maxlength="80" required>
-          <button class="primary" type="submit">Сохранить</button>
-          <button class="secondary" id="cancel-rename" type="button">Отмена</button>
+          <input id="rename-input" aria-label="Board name" data-i18n-label="boardName" maxlength="80" required>
+          <button class="primary" type="submit"><span data-i18n="save">Save</span></button>
+          <button class="secondary" id="cancel-rename" type="button"><span data-i18n="cancel">Cancel</span></button>
         </form>
         <div class="board-toolbar">
-          <div class="board-zoom" role="group" aria-label="Масштаб доски">
-            <button class="zoom-step" id="zoom-out" type="button" aria-label="Уменьшить масштаб">−</button>
-            <button class="zoom-value" id="zoom-reset" type="button" aria-label="Масштаб 100%, сбросить" title="Вернуть 100%">100%</button>
-            <button class="zoom-step" id="zoom-in" type="button" aria-label="Увеличить масштаб">+</button>
+          <div class="board-zoom" role="group" aria-label="Board zoom" data-i18n-label="zoom">
+            <button class="zoom-step" id="zoom-out" type="button" aria-label="Zoom out" data-i18n-label="zoomOut">−</button>
+            <button class="zoom-value" id="zoom-reset" type="button" aria-label="Zoom 100%, reset" title="Reset to 100%" data-i18n-title="zoomResetTitle">100%</button>
+            <button class="zoom-step" id="zoom-in" type="button" aria-label="Zoom in" data-i18n-label="zoomIn">+</button>
           </div>
-          <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="Настройки вида" aria-haspopup="dialog" aria-controls="settings-panel">
+          <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="View settings" data-i18n-label="viewSettings" aria-haspopup="dialog" aria-controls="settings-panel">
             <span class="settings-icon" aria-hidden="true"></span>
           </button>
         </div>
       </div>
-      <p class="storage-error" id="storage-error" role="alert" hidden>Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка.</p>
-      <div class="board" id="board" role="region" aria-label="Канбан-доска">
+      <p class="storage-error" id="storage-error" role="alert" hidden><span data-i18n="storageError">The browser couldn't save your changes. They'll be available while this tab is open.</span></p>
+      <div class="board" id="board" role="region" aria-label="Kanban board" data-i18n-label="kanbanBoard">
         <div class="board-grid" id="board-grid"></div>
       </div>
     </main>
@@ -890,47 +918,70 @@
   </div>
   <dialog class="settings-panel" id="settings-panel" aria-labelledby="settings-heading">
     <div class="settings-heading">
-      <h2 id="settings-heading">Настройки вида</h2>
-      <button class="icon-button" id="close-settings" type="button" aria-label="Закрыть настройки">×</button>
+      <h2 id="settings-heading"><span data-i18n="viewSettings">View settings</span></h2>
+      <button class="icon-button" id="close-settings" type="button" aria-label="Close settings" data-i18n-label="closeSettings">×</button>
     </div>
-    <label class="view-setting">Оформление
+    <label class="view-setting"><span data-i18n="theme">Theme</span>
       <select class="theme-select" id="theme-select">
-        <option value="classic">Классическое</option>
-        <option value="glass">Матовое стекло</option>
+        <option value="classic" data-i18n="classic">Classic</option>
+        <option value="glass" data-i18n="glass">Frosted glass</option>
       </select>
     </label>
-    <label class="view-setting">Колонка «Идеи» <input type="checkbox" role="switch" data-view="showIdeas"></label>
-    <label class="view-setting">Заголовки колонок <input type="checkbox" role="switch" data-view="showHeadings"></label>
-    <label class="view-setting">Названия задач <input type="checkbox" role="switch" data-view="showTitles"></label>
-    <label class="view-setting">Описания задач <input type="checkbox" role="switch" data-view="showDescriptions"></label>
+    <label class="view-setting"><span data-i18n="ideasColumn">Ideas column</span> <input type="checkbox" role="switch" data-view="showIdeas"></label>
+    <label class="view-setting"><span data-i18n="columnHeadings">Column headings</span> <input type="checkbox" role="switch" data-view="showHeadings"></label>
+    <label class="view-setting"><span data-i18n="taskTitles">Task titles</span> <input type="checkbox" role="switch" data-view="showTitles"></label>
+    <label class="view-setting"><span data-i18n="taskDescriptions">Task descriptions</span> <input type="checkbox" role="switch" data-view="showDescriptions"></label>
+    <section class="admin-settings" id="admin-settings" aria-labelledby="admin-heading" hidden>
+      <h3 id="admin-heading" data-i18n="adminHeading">Administration</h3>
+      <label class="view-setting">
+        <span data-i18n="interfaceLanguage">Interface language</span>
+        <select class="theme-select" id="interface-language">
+          <option value="en" lang="en">English</option>
+          <option value="ru" lang="ru">Русский</option>
+        </select>
+      </label>
+      <details class="signup-admin" id="signup-admin">
+        <summary data-i18n="signupAccess">Registration access</summary>
+        <p data-i18n="signupInfo">Manage which email addresses can create an account. Existing accounts keep their access.</p>
+        <form class="signup-admin-form" id="signup-admin-form">
+          <input type="email" name="email" required maxlength="254" autocomplete="off"
+            aria-label="Email" placeholder="Email" data-i18n-label="email" data-i18n-placeholder="email">
+          <button class="primary" type="submit" data-i18n="signupAdd">Allow</button>
+        </form>
+        <ul id="signup-admin-list" class="signup-admin-list"
+          aria-label="Allowed email addresses" data-i18n-label="signupAllowed"></ul>
+        <p id="signup-admin-status" role="status" hidden></p>
+        <button class="secondary" id="signup-admin-retry" type="button" data-i18n="retry" hidden>Retry</button>
+      </details>
+    </section>
   </dialog>
   <dialog class="cloud-dialog" id="cloud-dialog" aria-labelledby="cloud-heading">
     <header class="auth-hero">
-      <h2 id="cloud-heading">Вход в «Листок»</h2>
-      <button class="icon-button auth-close" id="cloud-cancel" type="button" aria-label="Закрыть окно">×</button>
+      <h2 id="cloud-heading">Sign in to Listok</h2>
+      <button class="icon-button auth-close" id="cloud-cancel" type="button" aria-label="Close dialog" data-i18n-label="closeDialog">×</button>
     </header>
     <div class="auth-body">
       <div class="social-sign-in" id="social-sign-in" hidden>
-        <button class="secondary" type="button" data-provider="google" hidden><img src="./google-g.png" alt="" width="18" height="18">Войти через Google</button>
-        <button class="secondary" type="button" data-provider="apple" hidden>Войти через Apple</button>
-        <div class="auth-divider">или</div>
+        <button class="secondary" type="button" data-provider="google" hidden><img src="./google-g.png" alt="" width="18" height="18"><span data-i18n="google">Sign in with Google</span></button>
+        <button class="secondary" type="button" data-provider="apple" hidden><span data-i18n="apple">Sign in with Apple</span></button>
+        <div class="auth-divider"><span data-i18n="or">or</span></div>
       </div>
       <form id="cloud-form">
-        <label id="cloud-name-field" hidden><span class="sr-only">Имя</span><input name="firstName" autocomplete="given-name" maxlength="80" placeholder="Имя" required disabled></label>
-        <label id="cloud-email-field"><span class="sr-only">Почта</span><input name="email" type="email" autocomplete="username" placeholder="Почта" required></label>
+        <label id="cloud-name-field" hidden><span class="sr-only"><span data-i18n="firstName">First name</span></span><input name="firstName" autocomplete="given-name" maxlength="80" placeholder="First name" data-i18n-placeholder="firstName" required disabled></label>
+        <label id="cloud-email-field"><span class="sr-only"><span data-i18n="email">Email</span></span><input name="email" type="email" autocomplete="username" placeholder="Email" data-i18n-placeholder="email" required></label>
         <div class="auth-password-field" id="cloud-password-field">
-          <label><span class="sr-only" id="cloud-password-label">Пароль</span><input name="password" type="password" autocomplete="current-password" placeholder="Пароль" required></label>
-          <button class="auth-password-toggle" id="cloud-password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false">
+          <label><span class="sr-only" id="cloud-password-label">Password</span><input name="password" type="password" autocomplete="current-password" placeholder="Password" data-i18n-placeholder="password" required></label>
+          <button class="auth-password-toggle" id="cloud-password-toggle" type="button" aria-label="Show password" data-i18n-label="showPassword" aria-pressed="false">
             <span class="auth-eye" aria-hidden="true"></span>
           </button>
         </div>
         <p class="cloud-error" id="cloud-login-error" role="alert" hidden></p>
         <p class="cloud-notice" id="cloud-notice" role="status" hidden></p>
-        <button class="primary auth-submit" type="submit">Войти</button>
+        <button class="primary auth-submit" type="submit">Sign in</button>
         <div class="cloud-mode-actions">
-          <button type="button" data-auth-mode="recover">Забыли пароль?</button>
-          <p id="cloud-register-footer">Нет аккаунта? <button type="button" data-auth-mode="register">Создать аккаунт</button></p>
-          <p id="cloud-login-footer" hidden><span id="cloud-login-prompt">Уже есть аккаунт?</span> <button type="button" data-auth-mode="login">Войти</button></p>
+          <button type="button" data-auth-mode="recover"><span data-i18n="forgotPassword">Forgot password?</span></button>
+          <p id="cloud-register-footer"><span data-i18n="needAccount">New to Listok?</span> <button type="button" data-auth-mode="register"><span data-i18n="createAccount">Create account</span></button></p>
+          <p id="cloud-login-footer" hidden><span id="cloud-login-prompt"><span data-i18n="alreadyRegistered">Already have an account?</span></span> <button type="button" data-auth-mode="login">Sign in</button></p>
         </div>
       </form>
     </div>
@@ -938,17 +989,166 @@
   <script>
     "use strict";
 
-    const statuses = [
-      { id: "todo", title: "Задачи", destination: "Переместить в задачи" },
-      { id: "doing", title: "В процессе", destination: "Переместить в процесс" },
-      { id: "done", title: "Закрытые", destination: "Закрыть задачу" },
-      { id: "ideas", title: "Идеи", destination: "Переместить в идеи" },
-    ];
+
+    const translations = {
+      pageTitle: ["Listok — Personal Kanban Board", "Листок — личная канбан-доска"],
+      boardsPanel: ["Boards panel", "Панель досок"],
+      collapseSidebar: ["Collapse sidebar", "Свернуть сайдбар"],
+      expandSidebar: ["Expand sidebar", "Развернуть сайдбар"],
+      newBoardButton: ["New board", "Создать доску"],
+      newBoardLabel: ["New", "Новая"],
+      boards: ["Boards", "Доски"],
+      cloudSync: ["Sync", "Синхронизация"],
+      login: ["Sign in", "Войти"],
+      logout: ["Sign out", "Выйти"],
+      importBoards: ["Import local boards", "Перенести локальные доски"],
+      retry: ["Retry", "Повторить"],
+      loadCloud: ["Load cloud version", "Загрузить облачную версию"],
+      myTasks: ["My Tasks", "Мои задачи"],
+      newBoard: ["New Board", "Новая доска"],
+      renameBoard: ["Rename board", "Переименовать доску"],
+      boardName: ["Board name", "Название доски"],
+      save: ["Save", "Сохранить"],
+      cancel: ["Cancel", "Отмена"],
+      zoom: ["Board zoom", "Масштаб доски"],
+      zoomOut: ["Zoom out", "Уменьшить масштаб"],
+      zoomReset: ["Zoom {scale}%, reset", "Масштаб {scale}%, сбросить"],
+      zoomResetTitle: ["Reset to 100%", "Вернуть 100%"],
+      zoomIn: ["Zoom in", "Увеличить масштаб"],
+      zoomAnnounce: ["Board zoom {scale}%.", "Масштаб доски {scale}%."],
+      viewSettings: ["View settings", "Настройки вида"],
+      storageError: ["The browser couldn't save your changes. They'll be available while this tab is open.", "Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка."],
+      kanbanBoard: ["Kanban board", "Канбан-доска"],
+      closeSettings: ["Close settings", "Закрыть настройки"],
+      theme: ["Theme", "Оформление"],
+      classic: ["Classic", "Классическое"],
+      glass: ["Frosted glass", "Матовое стекло"],
+      ideasColumn: ["Ideas column", "Колонка «Идеи»"],
+      columnHeadings: ["Column headings", "Заголовки колонок"],
+      taskTitles: ["Task titles", "Названия задач"],
+      taskDescriptions: ["Task descriptions", "Описания задач"],
+      loginHeading: ["Sign in to Listok", "Вход в «Листок»"],
+      closeDialog: ["Close dialog", "Закрыть окно"],
+      google: ["Sign in with Google", "Войти через Google"],
+      apple: ["Sign in with Apple", "Войти через Apple"],
+      or: ["or", "или"],
+      firstName: ["First name", "Имя"],
+      email: ["Email", "Почта"],
+      password: ["Password", "Пароль"],
+      showPassword: ["Show password", "Показать пароль"],
+      forgotPassword: ["Forgot password?", "Забыли пароль?"],
+      needAccount: ["New to Listok?", "Нет аккаунта?"],
+      createAccount: ["Create account", "Создать аккаунт"],
+      alreadyRegistered: ["Already have an account?", "Уже есть аккаунт?"],
+      todo: ["To Do", "Задачи"],
+      doing: ["In Progress", "В процессе"],
+      done: ["Done", "Закрытые"],
+      ideas: ["Ideas", "Идеи"],
+      move_todo: ["Move to To Do", "Переместить в задачи"],
+      move_doing: ["Move to In Progress", "Переместить в процесс"],
+      move_done: ["Mark done", "Закрыть задачу"],
+      move_ideas: ["Move to Ideas", "Переместить в идеи"],
+      taskMoved: ["Moved “{title}” to {column}.", "Задача «{title}» перемещена в колонку «{column}»."],
+      editTask: ["Edit “{title}”", "Редактировать задачу «{title}»"],
+      taskActions: ["Actions for “{title}”", "Действия с задачей «{title}»"],
+      deleteTask: ["Delete task", "Удалить задачу"],
+      deletePrompt: ["Delete “{title}”?", "Удалить задачу «{title}»?"],
+      taskDeleted: ["Task deleted.", "Задача удалена."],
+      taskTitle: ["Task title", "Название задачи"],
+      description: ["Description (optional)", "Описание (необязательно)"],
+      add: ["Add", "Добавить"],
+      taskSaved: ["Task saved.", "Задача сохранена."],
+      taskAdded: ["Task added.", "Задача добавлена."],
+      addToColumn: ["Add a task to {column}", "Добавить задачу в колонку «{column}»"],
+      addTask: ["Add task", "Добавить задачу"],
+      enterBoardName: ["Enter a board name.", "Введи название доски."],
+      boardRenamed: ["Board name saved.", "Название доски сохранено."],
+      cloudLoading: ["Loading cloud boards…", "Загружаю облачные доски…"],
+      cloudReady: ["Cloud sync is on", "Облако подключено"],
+      cloudSaving: ["Saving to the cloud…", "Сохраняю в облаке…"],
+      cloudError: ["Couldn't sync. Try again.", "Не удалось синхронизировать. Повтори попытку."],
+      cloudConflict: ["Something changed on another device. Your changes here haven't been saved.", "На другом устройстве есть правка. Изменения этой вкладки пока не сохранены."],
+      recoverPassword: ["Reset your password", "Восстановление пароля"],
+      sendReset: ["Send reset link", "Отправить ссылку"],
+      newPassword: ["New password", "Новый пароль"],
+      savePassword: ["Save password", "Сохранить пароль"],
+      cloudUnavailable: ["Cloud sync is unavailable right now.", "Облако сейчас недоступно."],
+      authLinkError: ["Couldn't sign in with this link. Open it in the same browser or request a new one.", "Не удалось войти по ссылке. Открой её в том же браузере или запроси новую."],
+      hidePassword: ["Hide password", "Скрыть пароль"],
+      longPassword: ["Password (at least 8 characters)", "Пароль (от 8 символов)"],
+      backToLogin: ["Back to sign in", "Назад ко входу"],
+      saveBeforeLogin: ["Save or cancel your edit before signing in.", "Сохрани или отмени правку перед входом."],
+      providerError: ["Couldn't open the sign-in provider. Try again.", "Не удалось открыть вход через провайдера. Попробуй ещё раз."],
+      recoveryFinishError: ["Couldn't finish password recovery. Try again.", "Не удалось завершить восстановление. Повтори попытку."],
+      enterFirstName: ["Enter your first name.", "Введи имя."],
+      recoveryNotice: ["If an account exists for this address, we'll send a password reset link.", "Если аккаунт существует, письмо со ссылкой придёт на эту почту."],
+      registerNotice: ["Check your email and open the confirmation link in this browser.", "Проверь почту и подтверди регистрацию. Открой ссылку в этом браузере."],
+      passwordSaved: ["New password saved.", "Новый пароль сохранён."],
+      signInError: ["Couldn't sign in. Check your email, password and connection.", "Не удалось войти. Проверь почту, пароль и соединение."],
+      registerError: ["Couldn't create your account. Check your email and try again.", "Не удалось зарегистрироваться. Проверь адрес и попробуй позже."],
+      recoverError: ["Couldn't send an email. Check the address and try again.", "Не удалось отправить письмо. Проверь адрес и попробуй позже."],
+      passwordSaveError: ["Couldn't save your password. Try a different password or request a new link.", "Не удалось сохранить пароль. Попробуй другой пароль или запроси новую ссылку."],
+      logoutPrompt: ["Sign out? Unsaved changes in this tab will be lost.", "Выйти? Несохранённые правки этой вкладки будут сброшены."],
+      logoutError: ["Couldn't sign out. Try again.", "Не удалось выйти. Повтори попытку."],
+      reloadPrompt: ["Load the cloud version? Unsaved changes in this tab will be lost.", "Загрузить облачную версию? Несохранённые правки этой вкладки будут сброшены."],
+      localImported: ["Local boards imported.", "Локальные доски перенесены."],
+      localImportError: ["Couldn't read your local boards.", "Не удалось прочитать локальные доски."],
+      adminHeading: ["Administration", "Администрирование"],
+      interfaceLanguage: ["Interface language", "Язык интерфейса"],
+      signupAccess: ["Registration access", "Допуск к регистрации"],
+      signupInfo: ["Manage which email addresses can create an account. Existing accounts keep their access.", "Укажи, какие адреса могут создавать аккаунт. Доступ существующих аккаунтов сохраняется."],
+      signupAllowed: ["Allowed email addresses", "Допущенные адреса"],
+      signupAdd: ["Allow", "Разрешить"],
+      signupRemove: ["Remove", "Убрать"],
+      signupLoading: ["Loading allowed addresses…", "Загружаю адреса…"],
+      signupBusy: ["Saving registration access…", "Сохраняю допуск…"],
+      signupEmpty: ["No allowed email addresses.", "Список адресов пуст."],
+      signupAdded: ["Address allowed.", "Адрес добавлен."],
+      signupRemoved: ["Address removed.", "Адрес убран."],
+      signupLoadError: ["Couldn't load allowed addresses. Try again.", "Не удалось загрузить адреса. Повтори попытку."],
+      signupSaveError: ["Couldn't save the change. Try again.", "Не удалось сохранить изменение. Повтори попытку."],
+    };
+    let locale = "en";
+
+    function t(key, values = {}) {
+      return translations[key][locale === "ru" ? 1 : 0].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+    }
+
+    function boardDisplayTitle(item) {
+      const isDefault = item.id === firstBoard.id && translations.myTasks.includes(item.title);
+      return isDefault ? t("myTasks") : item.title;
+    }
+
+    function applyLocale(next) {
+      if (next === locale) return;
+      locale = next;
+      document.documentElement.lang = locale;
+      document.title = t("pageTitle");
+      for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+      for (const [suffix, attr] of [["label", "aria-label"], ["placeholder", "placeholder"], ["title", "title"]]) {
+        const data = "data-i18n-" + suffix;
+        for (const node of document.querySelectorAll("[" + data + "]")) node.setAttribute(attr, t(node.getAttribute(data)));
+      }
+      sidebarToggle.setAttribute("aria-label", t(workspace.classList.contains("is-sidebar-collapsed")
+        ? "expandSidebar" : "collapseSidebar"));
+      for (const [id, lane] of lanes) {
+        lane.heading.textContent = t(id);
+        lane.add.setAttribute("aria-label", t("addToColumn", { column: t(id) }));
+        lane.addLabel.textContent = t("addTask");
+      }
+      announcement.textContent = "";
+      renderScale();
+      renderBoardList();
+      render();
+    }
+
+    const statuses = ["todo", "doing", "done", "ideas"];
     const storageKey = "listok-kanban-v1";
     const boardsKey = "listok-kanban-boards-v1";
     const selectionKey = "listok-kanban-selected-board";
     const viewKey = "listok-kanban-view-v1";
     const scaleKey = "listok-kanban-scale-v1";
+    const localeKey = "listok-kanban-locale:";
     const defaultScale = 100;
     const minimumScale = 80;
     const maximumScale = 140;
@@ -958,7 +1158,7 @@
       publishableKey: "sb_publishable_-gjwvzFdVhSVc0XnevKzEw_heX7W_G1",
     });
     const deviceIdKey = "listok-import-device-v1";
-    const firstBoard = { id: "main", title: "Мои задачи" };
+    const firstBoard = { id: "main", title: translations.myTasks[0] };
     const workspace = document.querySelector(".workspace");
     const board = document.querySelector("#board");
     const boardGrid = document.querySelector("#board-grid");
@@ -1099,16 +1299,17 @@
 
     function renderBoardList() {
       const current = boards.find(item => item.id === activeBoardId);
-      boardTitle.textContent = current.title;
+      boardTitle.textContent = boardDisplayTitle(current);
       const items = boards.map(item => {
+        const title = boardDisplayTitle(item);
         const row = element("li");
         const button = element("button", "board-link");
-        const initial = item.title.normalize("NFC").match(/\p{L}\p{M}*/u)?.[0] ?? "•";
+        const initial = title.normalize("NFC").match(/\p{L}\p{M}*/u)?.[0] ?? "•";
         const avatar = element("span", "board-avatar", initial.toUpperCase());
         avatar.setAttribute("aria-hidden", "true");
-        button.append(avatar, element("span", "board-link-title", item.title));
-        button.setAttribute("aria-label", item.title);
-        button.title = item.title;
+        button.append(avatar, element("span", "board-link-title", title));
+        button.setAttribute("aria-label", title);
+        button.title = title;
         if (item.id === activeBoardId) button.setAttribute("aria-current", "true");
         button.addEventListener("click", () => {
           if (item.id === activeBoardId) return;
@@ -1136,7 +1337,7 @@
     function renderScale() {
       boardGrid.style.setProperty("--board-scale", boardScale / 100);
       zoomReset.textContent = `${boardScale}%`;
-      zoomReset.setAttribute("aria-label", `Масштаб ${boardScale}%, сбросить`);
+      zoomReset.setAttribute("aria-label", t("zoomReset", { scale: boardScale }));
       zoomOut.disabled = boardScale === minimumScale;
       zoomIn.disabled = boardScale === maximumScale;
     }
@@ -1146,7 +1347,7 @@
       if (drag) endDrag();
       writeStorage(scaleKey, String(boardScale));
       renderScale();
-      announcement.textContent = `Масштаб доски ${boardScale}%.`;
+      announcement.textContent = t("zoomAnnounce", { scale: boardScale });
     }
 
     function loadView() {
@@ -1228,7 +1429,7 @@
       save();
       render();
       focusTask(id);
-      announcement.textContent = `Задача «${task.title}» перемещена в колонку «${lanes.get(status).title}».`;
+      announcement.textContent = t("taskMoved", { title: task.title, column: t(status) });
     }
 
     function makeCard(task) {
@@ -1236,7 +1437,7 @@
       card.dataset.task = task.id;
 
       const text = element("button", "card-text");
-      text.setAttribute("aria-label", `Редактировать задачу «${task.title}»`);
+      text.setAttribute("aria-label", t("editTask", { title: task.title }));
       text.append(element("span", "card-title", task.title));
       if (task.description) {
         const description = element("span", "card-description", task.description);
@@ -1248,26 +1449,26 @@
 
       const actions = element("details", "card-actions");
       const trigger = element("summary", "", "⋯");
-      trigger.setAttribute("aria-label", `Действия с задачей «${task.title}»`);
+      trigger.setAttribute("aria-label", t("taskActions", { title: task.title }));
       trigger.addEventListener("click", () => closeActions(actions));
       const menu = element("div", "action-list");
 
       for (const status of statuses) {
-        if (status.id === task.status || (status.id === "ideas" && view.showIdeas === false)) continue;
-        const move = element("button", "", status.destination);
-        move.addEventListener("click", () => moveTask(task.id, status.id));
+        if (status === task.status || (status === "ideas" && view.showIdeas === false)) continue;
+        const move = element("button", "", t("move_" + status));
+        move.addEventListener("click", () => moveTask(task.id, status));
         menu.append(move);
       }
 
-      const remove = element("button", "delete", "Удалить задачу");
+      const remove = element("button", "delete", t("deleteTask"));
       remove.addEventListener("click", () => {
-        if (!window.confirm(`Удалить задачу «${task.title}»?`)) return;
+        if (!window.confirm(t("deletePrompt", { title: task.title }))) return;
         if (editor?.id === task.id) editor = null;
         tasks = tasks.filter(item => item.id !== task.id);
         save();
         render();
         lanes.get(task.status).add.focus();
-        announcement.textContent = "Задача удалена.";
+        announcement.textContent = t("taskDeleted");
       });
       menu.append(remove);
       actions.append(trigger, menu);
@@ -1301,21 +1502,21 @@
       title.type = "text";
       title.required = true;
       title.maxLength = 180;
-      title.placeholder = "Название задачи";
+      title.placeholder = t("taskTitle");
       title.setAttribute("aria-label", title.placeholder);
       title.value = editor.title;
 
       const description = element("textarea");
       description.rows = 2;
-      description.placeholder = "Описание (необязательно)";
+      description.placeholder = t("description");
       description.setAttribute("aria-label", description.placeholder);
       description.value = editor.description;
 
       const controls = element("div", "editor-buttons");
-      const confirm = element("button", "primary", editor.id ? "Сохранить" : "Добавить");
+      const confirm = element("button", "primary", editor.id ? t("save") : t("add"));
       confirm.type = "submit";
       confirm.disabled = !title.value.trim();
-      const cancel = element("button", "secondary", "Отмена");
+      const cancel = element("button", "secondary", t("cancel"));
       cancel.addEventListener("click", closeEditor);
       controls.append(confirm, cancel);
       form.append(title, description, controls);
@@ -1338,7 +1539,7 @@
         save();
         render();
         focusTask(id);
-        announcement.textContent = current ? "Задача сохранена." : "Задача добавлена.";
+        announcement.textContent = current ? t("taskSaved") : t("taskAdded");
       });
       form.addEventListener("keydown", event => {
         if (event.key === "Escape") {
@@ -1369,22 +1570,23 @@
 
     for (const status of statuses) {
       const lane = element("section", "lane");
-      lane.dataset.status = status.id;
+      lane.dataset.status = status;
       const header = element("div", "lane-head");
-      const heading = element("h2", "", status.title);
-      heading.id = `heading-${status.id}`;
+      const heading = element("h2", "", t(status));
+      heading.id = "heading-" + status;
       lane.setAttribute("aria-labelledby", heading.id);
       header.append(heading);
       const cards = element("div", "cards");
       const add = element("button", "add-card");
-      add.setAttribute("aria-label", `Добавить задачу в колонку «${status.title}»`);
+      add.setAttribute("aria-label", t("addToColumn", { column: t(status) }));
       const plus = element("span", "plus");
       plus.setAttribute("aria-hidden", "true");
-      add.append(plus, "Добавить задачу");
-      add.addEventListener("click", () => openEditor(status.id));
+      const addLabel = element("span", "", t("addTask"));
+      add.append(plus, addLabel);
+      add.addEventListener("click", () => openEditor(status));
       lane.append(header, cards, add);
       boardGrid.append(lane);
-      lanes.set(status.id, { ...status, section: lane, cards, add });
+      lanes.set(status, { section: lane, cards, heading, add, addLabel });
     }
 
     function clearDropMark() {
@@ -1538,7 +1740,7 @@
       const collapsed = workspace.classList.toggle("is-sidebar-collapsed");
       for (const fold of sidebarFolds) fold.inert = collapsed;
       sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-      sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть сайдбар" : "Свернуть сайдбар");
+      sidebarToggle.setAttribute("aria-label", collapsed ? t("expandSidebar") : t("collapseSidebar"));
     });
 
     zoomOut.addEventListener("click", () => setScale(boardScale - scaleStep));
@@ -1558,8 +1760,8 @@
     document.querySelector("#new-board").addEventListener("click", () => {
       const id = createId();
       updateBoards(list => {
-        const names = new Set(list.map(item => item.title));
-        const base = "Новая доска";
+        const names = new Set(list.map(boardDisplayTitle));
+        const base = t("newBoard");
         let title = base;
         for (let suffix = 2; names.has(title); suffix += 1) title = `${base} ${suffix}`;
         return [...list, { id, title }];
@@ -1584,7 +1786,7 @@
       event.preventDefault();
       const title = renameInput.value.trim();
       if (!title) {
-        renameInput.setCustomValidity("Введи название доски.");
+        renameInput.setCustomValidity(t("enterBoardName"));
         renameInput.reportValidity();
         return;
       }
@@ -1592,7 +1794,7 @@
       hideRenameForm();
       renderBoardList();
       renameButton.focus();
-      announcement.textContent = "Название доски сохранено.";
+      announcement.textContent = t("boardRenamed");
     });
     function activeSelectionKey() {
       return cloud ? `${selectionKey}:${cloudOwner}` : selectionKey;
@@ -1671,6 +1873,14 @@
       const cancel = document.querySelector("#cloud-cancel");
       const boardFrame = document.querySelector(".board-frame");
       const newBoard = document.querySelector("#new-board");
+      const adminSettings = document.querySelector("#admin-settings");
+      const language = document.querySelector("#interface-language");
+      const signupPanel = document.querySelector("#signup-admin");
+      const signupForm = document.querySelector("#signup-admin-form");
+      const signupEmail = signupForm.elements.email;
+      const signupList = document.querySelector("#signup-admin-list");
+      const signupStatus = document.querySelector("#signup-admin-status");
+      const signupRetry = document.querySelector("#signup-admin-retry");
       const callbackUrl = new URL(window.location.href);
       const callbackFragment = new URLSearchParams(callbackUrl.hash.slice(1));
       const returnedFromAuth = callbackUrl.searchParams.has("code") || callbackUrl.searchParams.has("error") ||
@@ -1681,11 +1891,11 @@
 
       const initial = { boards: [{ ...firstBoard, tasks: [] }] };
       const messages = {
-        loading: "Загружаю облачные доски…",
-        ready: "Облако подключено",
-        saving: "Сохраняю в облаке…",
-        error: "Не удалось синхронизировать. Повтори попытку.",
-        conflict: "На другом устройстве есть правка. Изменения этой вкладки пока не сохранены.",
+        loading: "cloudLoading",
+        ready: "cloudReady",
+        saving: "cloudSaving",
+        error: "cloudError",
+        conflict: "cloudConflict",
       };
       let client;
       let module;
@@ -1695,14 +1905,16 @@
       let loginMode = "login";
       let recoveryUser = null;
       let enabledProviders = [];
+      let statusState = "";
       const authModes = {
-        login: ["Вход в «Листок»", "Войти"],
-        register: ["Создать аккаунт", "Создать аккаунт"],
-        recover: ["Восстановление пароля", "Отправить ссылку"],
-        newPassword: ["Новый пароль", "Сохранить пароль"],
+        login: ["loginHeading", "login"],
+        register: ["createAccount", "createAccount"],
+        recover: ["recoverPassword", "sendReset"],
+        newPassword: ["newPassword", "savePassword"],
       };
 
       function showStatus(state = "") {
+        statusState = state;
         login.hidden = Boolean(cloudOwner);
         logout.hidden = !cloudOwner;
         const sharedIds = new Set(cloud?.document.boards.map(item => item.id));
@@ -1711,7 +1923,7 @@
         migrate.disabled = state !== "ready";
         retry.hidden = state !== "error";
         reload.hidden = state !== "conflict";
-        status.textContent = messages[state] ?? state;
+        status.textContent = state ? t(messages[state] ?? state) : "";
         status.hidden = !state;
       }
 
@@ -1768,26 +1980,149 @@
         module = await import("./cloud.mjs?v=2");
         client = await module.createCloudClient(cloudConfig);
       } catch {
-        showStatus("Облако сейчас недоступно.");
+        showStatus("cloudUnavailable");
         return;
       }
       login.disabled = false;
 
+      let adminOwner = null;
+      let adminCheck = 0;
+      let adminGeneration = 0;
+      let signupBusy = false;
+      let signupAdmin;
+
+      function setSignupStatus(key = "", canRetry = false) {
+        signupStatus.hidden = !key;
+        signupRetry.hidden = !canRetry;
+        signupStatus.textContent = key ? t(key) : "";
+        if (key) signupStatus.dataset.i18n = key;
+        else delete signupStatus.dataset.i18n;
+      }
+
+      function setSignupBusy(busy) {
+        signupBusy = busy;
+        for (const button of signupPanel.querySelectorAll("button")) button.disabled = busy;
+        signupEmail.readOnly = busy;
+        signupPanel.setAttribute("aria-busy", String(busy));
+      }
+
+      function setAdmin(ownerId) {
+        if (adminOwner === ownerId) return;
+        adminOwner = ownerId;
+        adminGeneration += 1;
+        adminSettings.hidden = !ownerId;
+        signupPanel.open = false;
+        signupForm.reset();
+        signupList.replaceChildren();
+        setSignupStatus();
+        setSignupBusy(false);
+
+        let saved;
+        if (ownerId) {
+          try { saved = readStorage(localeKey + ownerId); } catch {}
+        }
+        language.value = saved === "ru" ? "ru" : "en";
+        applyLocale(language.value);
+        showStatus(statusState);
+      }
+
+      async function syncAdmin(ownerId) {
+        const check = ++adminCheck;
+        if (adminOwner !== ownerId) setAdmin(null);
+        if (!ownerId) return;
+        try {
+          const { data, error } = await client.auth.getUser();
+          if (check !== adminCheck) return;
+          const user = data?.user;
+          setAdmin(!error && user?.id === ownerId && user.app_metadata?.listok_role === "admin" ? ownerId : null);
+        } catch {
+          if (check === adminCheck) setAdmin(null);
+        }
+      }
+
+      language.addEventListener("change", () => {
+        if (!adminOwner) return;
+        const next = language.value === "ru" ? "ru" : "en";
+        writeStorage(localeKey + adminOwner, next);
+        applyLocale(next);
+        showStatus(statusState);
+      });
+
+      function renderSignupEmails(emails) {
+        signupList.replaceChildren(...emails.map((email, index) => {
+          const row = element("li");
+          const address = element("span", "", email);
+          address.id = "signup-address-" + index;
+          const remove = element("button", "secondary", t("signupRemove"));
+          remove.dataset.i18n = "signupRemove";
+          remove.setAttribute("aria-describedby", address.id);
+          remove.addEventListener("click", () => { void updateSignupAccess("remove", email); });
+          row.append(address, remove);
+          return row;
+        }));
+      }
+
+      async function updateSignupAccess(action = "list", email = "") {
+        if (!adminOwner || signupBusy) return;
+        const generation = adminGeneration;
+        const isCurrent = () => generation === adminGeneration;
+        setSignupBusy(true);
+        setSignupStatus(action === "list" ? "signupLoading" : "signupBusy");
+        let saved = false;
+        try {
+          if (!signupAdmin) {
+            const admin = await import("./admin.mjs");
+            signupAdmin = admin.createSignupAdmin(client);
+          }
+          if (!isCurrent()) return;
+          if (action === "add") await signupAdmin.add(email);
+          else if (action === "remove") await signupAdmin.remove(email);
+          if (!isCurrent()) return;
+          saved = action !== "list";
+          if (action === "add") signupForm.reset();
+          const emails = await signupAdmin.list();
+          if (!isCurrent()) return;
+          renderSignupEmails(emails);
+          setSignupStatus(action === "add" ? "signupAdded" : action === "remove" ? "signupRemoved"
+            : emails.length ? "" : "signupEmpty");
+        } catch {
+          if (isCurrent()) {
+            setSignupStatus(action === "list" || saved ? "signupLoadError" : "signupSaveError", true);
+          }
+        } finally {
+          if (isCurrent()) setSignupBusy(false);
+        }
+      }
+
+      signupPanel.addEventListener("toggle", () => {
+        if (signupPanel.open) void updateSignupAccess();
+      });
+      signupForm.addEventListener("submit", event => {
+        event.preventDefault();
+        void updateSignupAccess("add", signupEmail.value);
+      });
+      signupRetry.addEventListener("click", () => { void updateSignupAccess(); });
+
       client.auth.onAuthStateChange((event, session) => {
         setTimeout(() => {
           if (event === "PASSWORD_RECOVERY" && session) {
+            void syncAdmin(null);
             recoveryUser = session.user.id;
             openLogin("newPassword");
             return;
           }
-          if (recoveryUser) return;
+          if (recoveryUser) {
+            if (!session) void syncAdmin(null);
+            return;
+          }
+          void syncAdmin(session?.user.id ?? null);
           void enterAccount(session?.user.id ?? null);
           if (event === "INITIAL_SESSION" && returnedFromAuth && !session) {
             const cleanUrl = new URL(window.location.href);
             for (const key of ["code", "error", "error_code", "error_description"]) cleanUrl.searchParams.delete(key);
             if (callbackFragment.has("error")) cleanUrl.hash = "";
             history.replaceState(history.state, "", cleanUrl);
-            showStatus("Не удалось войти по ссылке. Открой её в том же браузере или запроси новую.");
+            showStatus("authLinkError");
           }
         }, 0);
       });
@@ -1800,29 +2135,29 @@
       function showPassword(visible) {
         passwordInput.type = visible ? "text" : "password";
         passwordToggle.setAttribute("aria-pressed", String(visible));
-        passwordToggle.setAttribute("aria-label", visible ? "Скрыть пароль" : "Показать пароль");
+        passwordToggle.setAttribute("aria-label", visible ? t("hidePassword") : t("showPassword"));
       }
 
       function openLogin(mode) {
         loginMode = mode;
         const [heading, buttonText] = authModes[mode];
-        loginHeading.textContent = heading;
-        submit.textContent = buttonText;
+        loginHeading.textContent = t(heading);
+        submit.textContent = t(buttonText);
         nameField.hidden = nameInput.disabled = mode !== "register";
         nameInput.setCustomValidity("");
         emailField.hidden = emailInput.disabled = mode === "newPassword";
         passwordField.hidden = passwordInput.disabled = mode === "recover";
-        passwordLabel.textContent = mode === "newPassword" ? "Новый пароль" : "Пароль";
+        passwordLabel.textContent = mode === "newPassword" ? t("newPassword") : t("password");
         passwordInput.autocomplete = mode === "login" ? "current-password" : "new-password";
         passwordInput.minLength = mode === "register" || mode === "newPassword" ? 8 : 0;
-        passwordInput.placeholder = passwordInput.minLength ? "Пароль (от 8 символов)" : "Пароль";
+        passwordInput.placeholder = passwordInput.minLength ? t("longPassword") : t("password");
         passwordInput.value = "";
         showPassword(false);
         loginError.hidden = loginNotice.hidden = true;
         registerFooter.hidden = recoverButton.hidden = mode !== "login";
         loginFooter.hidden = mode !== "register" && mode !== "recover";
         loginPrompt.hidden = mode !== "register";
-        backButton.textContent = mode === "recover" ? "Назад ко входу" : "Войти";
+        backButton.textContent = mode === "recover" ? t("backToLogin") : t("login");
         renderProviders();
         if (!dialog.open) dialog.showModal();
         const firstInput = mode === "register" ? nameInput : mode === "newPassword" ? passwordInput : emailInput;
@@ -1831,7 +2166,7 @@
 
       login.addEventListener("click", () => {
         if (editor || !renameForm.hidden) {
-          showStatus("Сохрани или отмени правку перед входом.");
+          showStatus("saveBeforeLogin");
           return;
         }
         openLogin("login");
@@ -1864,7 +2199,7 @@
             });
             if (error) throw error;
           } catch {
-            showLoginError("Не удалось открыть вход через провайдера. Попробуй ещё раз.");
+            showLoginError(t("providerError"));
             setLoginBusy(false);
           }
         });
@@ -1876,9 +2211,10 @@
             const { error } = await client.auth.signOut({ scope: "local" });
             if (error) throw error;
             recoveryUser = null;
+            void syncAdmin(null);
             await enterAccount(null);
           } catch {
-            showLoginError("Не удалось завершить восстановление. Повтори попытку.");
+            showLoginError(t("recoveryFinishError"));
             return;
           } finally {
             setLoginBusy(false);
@@ -1903,7 +2239,7 @@
         const mode = loginMode;
         const firstName = nameInput.value.trim();
         if (mode === "register" && !firstName) {
-          nameInput.setCustomValidity("Введи имя.");
+          nameInput.setCustomValidity(t("enterFirstName"));
           nameInput.reportValidity();
           return;
         }
@@ -1930,25 +2266,26 @@
           if (result.error) throw result.error;
           if (mode === "recover" || (mode === "register" && !result.data?.session)) {
             loginNotice.textContent = mode === "recover"
-              ? "Если аккаунт существует, письмо со ссылкой придёт на эту почту."
-              : "Проверь почту и подтверди регистрацию. Открой ссылку в этом браузере.";
+              ? t("recoveryNotice")
+              : t("registerNotice");
             loginNotice.hidden = false;
             return;
           }
           if (mode === "newPassword") {
             const user = recoveryUser;
             recoveryUser = null;
+            void syncAdmin(user);
             await enterAccount(user);
-            announcement.textContent = "Новый пароль сохранён.";
+            announcement.textContent = t("passwordSaved");
           }
           form.reset();
           dialog.close();
         } catch {
           const errors = {
-            login: "Не удалось войти. Проверь почту, пароль и соединение.",
-            register: "Не удалось зарегистрироваться. Проверь адрес и попробуй позже.",
-            recover: "Не удалось отправить письмо. Проверь адрес и попробуй позже.",
-            newPassword: "Не удалось сохранить пароль. Попробуй другой пароль или запроси новую ссылку.",
+            login: t("signInError"),
+            register: t("registerError"),
+            recover: t("recoverError"),
+            newPassword: t("passwordSaveError"),
           };
           showLoginError(errors[mode]);
         } finally {
@@ -1958,13 +2295,13 @@
       });
       logout.addEventListener("click", async () => {
         const needsConfirmation = cloud?.pending || editor || !renameForm.hidden || draftTasks.size;
-        if (needsConfirmation && !confirm("Выйти? Несохранённые правки этой вкладки будут сброшены.")) return;
+        if (needsConfirmation && !confirm(t("logoutPrompt"))) return;
         logout.disabled = true;
         try {
           const { error } = await client.auth.signOut({ scope: "local" });
           if (error) throw error;
         } catch {
-          showStatus("Не удалось выйти. Повтори попытку.");
+          showStatus("logoutError");
         } finally {
           logout.disabled = false;
         }
@@ -1976,7 +2313,7 @@
       });
       reload.addEventListener("click", async () => {
         const current = cloud;
-        if (!current || !confirm("Загрузить облачную версию? Несохранённые правки этой вкладки будут сброшены.")) return;
+        if (!current || !confirm(t("reloadPrompt"))) return;
         const workspace = document.querySelector(".workspace");
         workspace.inert = true;
         try {
@@ -2007,9 +2344,9 @@
           const saving = current.enqueue(imported);
           refreshWorkspace(activeBoardId);
           await saving;
-          if (current === cloud && !current.pending) announcement.textContent = "Локальные доски перенесены.";
+          if (current === cloud && !current.pending) announcement.textContent = t("localImported");
         } catch {
-          showStatus("Не удалось прочитать локальные доски.");
+          showStatus("localImportError");
         }
       });
 
