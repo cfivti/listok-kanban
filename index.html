@@ -849,6 +849,7 @@
     }
   </style>
   <link rel="stylesheet" href="./glass.css?v=3">
+  <link rel="stylesheet" href="./compact-header.css">
 </head>
 <body>
   <div class="workspace">
@@ -892,6 +893,15 @@
           <button class="rename-board" id="rename-board" type="button" aria-label="Rename board" data-i18n-label="renameBoard">
             <span class="pencil" aria-hidden="true"></span>
           </button>
+          <details class="compact-board-menu" id="compact-board-menu" hidden>
+            <summary class="compact-menu-trigger" aria-label="Board options" data-i18n-label="boardOptions">
+              <img src="./board-menu.svg" alt="" width="36" height="36" loading="lazy">
+            </summary>
+            <div class="compact-menu-panel">
+              <button type="button" class="compact-menu-action" id="compact-rename" data-i18n="renameBoard">Rename board</button>
+              <button type="button" class="compact-menu-action" id="compact-settings" data-i18n="viewSettings" aria-haspopup="dialog" aria-controls="settings-panel">View settings</button>
+            </div>
+          </details>
         </div>
         <form class="rename-form" id="rename-form" hidden>
           <input id="rename-input" aria-label="Board name" data-i18n-label="boardName" maxlength="80" required>
@@ -1008,6 +1018,7 @@
       newBoard: ["New Board", "Новая доска"],
       renameBoard: ["Rename board", "Переименовать доску"],
       boardName: ["Board name", "Название доски"],
+      boardOptions: ["Board options", "Действия с доской"],
       save: ["Save", "Сохранить"],
       cancel: ["Cancel", "Отмена"],
       zoom: ["Board zoom", "Масштаб доски"],
@@ -1176,6 +1187,10 @@
     const boardName = document.querySelector("#board-name");
     const boardTitle = document.querySelector("#board-title");
     const renameButton = document.querySelector("#rename-board");
+    const compactHeader = new URLSearchParams(window.location.search).get("header") === "compact";
+    const compactMenu = document.querySelector("#compact-board-menu");
+    const compactMenuTrigger = compactMenu.querySelector("summary");
+    const renameReturnFocus = compactHeader ? compactMenuTrigger : renameButton;
     const renameForm = document.querySelector("#rename-form");
     const renameInput = document.querySelector("#rename-input");
     const announcement = document.querySelector("#announcement");
@@ -1380,6 +1395,7 @@
     }
 
     function showRenameForm() {
+      compactMenu.open = false;
       renameInput.value = boardTitle.textContent;
       renameInput.setCustomValidity("");
       boardName.hidden = true;
@@ -1747,6 +1763,33 @@
     zoomReset.addEventListener("click", () => setScale(defaultScale));
     zoomIn.addEventListener("click", () => setScale(boardScale + scaleStep));
     settingsButton.addEventListener("click", () => settingsPanel.showModal());
+    if (compactHeader) {
+      document.documentElement.dataset.boardHeader = "compact";
+      compactMenu.hidden = false;
+      renameButton.hidden = true;
+      document.querySelector(".board-toolbar").hidden = true;
+      compactMenu.querySelector(".compact-menu-panel").append(document.querySelector(".board-zoom"));
+
+      document.querySelector("#compact-rename").addEventListener("click", showRenameForm);
+      document.querySelector("#compact-settings").addEventListener("click", () => {
+        compactMenu.open = false;
+        compactMenuTrigger.focus();
+        settingsPanel.showModal();
+      });
+      compactMenu.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !compactMenu.open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        compactMenu.open = false;
+        compactMenuTrigger.focus();
+      });
+      compactMenu.addEventListener("focusout", event => {
+        if (event.relatedTarget && !compactMenu.contains(event.relatedTarget)) compactMenu.open = false;
+      });
+      document.addEventListener("click", event => {
+        if (!compactMenu.contains(event.target)) compactMenu.open = false;
+      });
+    }
     document.querySelector("#close-settings").addEventListener("click", () => settingsPanel.close());
     settingsPanel.addEventListener("click", event => {
       if (event.target === settingsPanel && event.clientX < settingsPanel.getBoundingClientRect().left) {
@@ -1773,14 +1816,14 @@
     renameButton.addEventListener("click", showRenameForm);
     document.querySelector("#cancel-rename").addEventListener("click", () => {
       hideRenameForm();
-      renameButton.focus();
+      renameReturnFocus.focus();
     });
     renameInput.addEventListener("input", () => renameInput.setCustomValidity(""));
     renameForm.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       hideRenameForm();
-      renameButton.focus();
+      renameReturnFocus.focus();
     });
     renameForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -1793,7 +1836,7 @@
       updateBoards(list => list.map(item => item.id === activeBoardId ? { ...item, title } : item));
       hideRenameForm();
       renderBoardList();
-      renameButton.focus();
+      renameReturnFocus.focus();
       announcement.textContent = t("boardRenamed");
     });
     function activeSelectionKey() {
