@@ -38,6 +38,7 @@ a:focus-visible, summary:focus-visible, .demo-scroll:focus-visible {
 
 .hero {
   margin: 12px;
+  padding-bottom: clamp(12px, 2vw, 32px);
   overflow: hidden;
   border-radius: 16px;
   background: linear-gradient(175deg, #f8fcff, #92dafa 32%, #3186d6 72%, #afdf85);
