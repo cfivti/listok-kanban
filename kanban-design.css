@@ -13,8 +13,8 @@
 
 .settings-glyph {
   display: block;
-  width: calc(24 * var(--kanban-px));
-  height: calc(20 * var(--kanban-px));
+  width: calc(20 * var(--kanban-px));
+  height: calc(16 * var(--kanban-px));
   background: currentColor;
   -webkit-mask: url("./kanban-settings.svg") center / contain no-repeat;
   mask: url("./kanban-settings.svg") center / contain no-repeat;
