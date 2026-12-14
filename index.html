@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf5fa">
   <title>Listok — Personal Kanban Board</title>
+  <script>
+    const desktopMode = (() => {
+      const requested = new URLSearchParams(location.search).get("desktop") === "1";
+      try {
+        if (requested) sessionStorage.setItem("listok-desktop-layout", "1");
+        return requested || sessionStorage.getItem("listok-desktop-layout") === "1";
+      } catch {
+        return requested;
+      }
+    })();
+    if (desktopMode) document.documentElement.dataset.layout = "desktop";
+  </script>
   <link rel="icon" type="image/png" sizes="32x32" href="listok-favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="listok-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -800,6 +812,7 @@
       white-space: nowrap;
     }
     [hidden] { display: none !important; }
+    .desktop-only { display: none; }
 
     @media (max-width: 695px) {
       .workspace {
@@ -840,6 +853,7 @@
   </style>
   <link rel="stylesheet" href="./glass.css?v=3">
   <link rel="stylesheet" href="./kanban-design.css?v=3">
+  <link rel="stylesheet" href="./desktop.css?v=1">
 </head>
 <body>
   <div class="workspace">
@@ -850,6 +864,21 @@
           <span class="sidebar-icon" aria-hidden="true"></span>
         </button>
       </div>
+      <nav class="desktop-only desktop-nav" aria-label="Navigation" data-i18n-label="navigation">
+        <button id="desktop-search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.1"></circle><path d="m15.4 15.4 4 4"></path>
+          </svg>
+          <span data-i18n="search">Search</span>
+        </button>
+        <button id="desktop-home-button" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3.5 10 8.5-6.5 8.5 6.5v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"></path>
+            <path d="M9.5 20v-6h5v6"></path>
+          </svg>
+          <span>Home</span>
+        </button>
+      </nav>
       <div class="sidebar-content" id="sidebar-content">
         <div class="sidebar-fold">
           <div class="sidebar-fold-clip">
@@ -861,6 +890,11 @@
         </div>
         <ul class="board-list" id="board-list" aria-labelledby="boards-heading"></ul>
         <div class="sidebar-fold sidebar-footer">
+          <button class="desktop-only desktop-account" id="desktop-account" type="button" aria-expanded="false" aria-controls="cloud-controls">
+            <span class="desktop-avatar" aria-hidden="true" id="desktop-avatar"></span>
+            <span class="desktop-account-name" id="desktop-account-name" data-i18n="account">Account</span>
+            <span class="desktop-account-status" id="desktop-account-status" data-i18n="localProfile">Local</span>
+          </button>
           <div class="sidebar-fold-clip">
             <section class="cloud-controls" id="cloud-controls" aria-label="Sync" data-i18n-label="cloudSync" hidden>
               <div class="cloud-actions">
@@ -890,12 +924,14 @@
           <button class="secondary" id="cancel-rename" type="button"><span data-i18n="cancel">Cancel</span></button>
         </form>
         <div class="board-toolbar">
+          <button class="desktop-only desktop-ideas" id="desktop-ideas" type="button" aria-pressed="false">Ideas</button>
           <button class="icon-button settings-trigger" id="board-settings" type="button" aria-label="View settings" data-i18n-label="viewSettings" aria-haspopup="dialog" aria-controls="settings-panel">
             <span class="settings-glyph" aria-hidden="true"></span>
           </button>
         </div>
       </div>
       <p class="storage-error" id="storage-error" role="alert" hidden><span data-i18n="storageError">The browser couldn't save your changes. They'll be available while this tab is open.</span></p>
+      <section class="desktop-only desktop-home" id="desktop-home" aria-labelledby="board-title" hidden></section>
       <div class="status-tabs" id="status-tabs" role="tablist" aria-label="Task lists" data-i18n-label="taskLists" hidden></div>
       <div class="board" id="board" role="region" aria-label="Kanban board" data-i18n-label="kanbanBoard">
         <div class="board-grid" id="board-grid"></div>
@@ -908,7 +944,7 @@
       <h2 id="settings-heading"><span data-i18n="viewSettings">View settings</span></h2>
       <button class="icon-button" id="close-settings" type="button" aria-label="Close settings" data-i18n-label="closeSettings">×</button>
     </div>
-    <label class="view-setting"><span data-i18n="theme">Theme</span>
+    <label class="view-setting theme-setting"><span data-i18n="theme">Theme</span>
       <select class="theme-select" id="theme-select">
         <option value="blue" data-i18n="blueGlass">Blue glass</option>
         <option value="classic" data-i18n="classic">Classic</option>
@@ -982,6 +1018,14 @@
       </form>
     </div>
   </dialog>
+  <dialog class="desktop-search" id="desktop-search" aria-labelledby="desktop-search-title">
+    <div class="desktop-search-header">
+      <h2 id="desktop-search-title" data-i18n="search">Search</h2>
+      <button class="icon-button" id="desktop-search-close" type="button" aria-label="Close search" data-i18n-label="closeSearch">×</button>
+    </div>
+    <input id="desktop-search-input" type="search" aria-label="Find a board or task" data-i18n-label="searchPlaceholder" placeholder="Find a board or task" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+    <div class="desktop-search-results" id="desktop-search-results"></div>
+  </dialog>
   <script>
     "use strict";
 
@@ -994,6 +1038,15 @@
       newBoardButton: ["New board", "Создать доску"],
       newBoardLabel: ["New", "Новая"],
       boards: ["Boards", "Доски"],
+      navigation: ["Navigation", "Навигация"],
+      search: ["Search", "Поиск"],
+      closeSearch: ["Close search", "Закрыть поиск"],
+      searchPlaceholder: ["Find a board or task", "Найти доску или задачу"],
+      noSearchResults: ["No results", "Ничего не найдено"],
+      account: ["Account", "Аккаунт"],
+      localProfile: ["Local", "Локально"],
+      cloudProfile: ["Cloud", "Облако"],
+      backToBoard: ["Board", "К доске"],
       cloudSync: ["Sync", "Синхронизация"],
       login: ["Sign in", "Войти"],
       logout: ["Sign out", "Выйти"],
@@ -1147,7 +1200,7 @@
     const boardsKey = "listok-kanban-boards-v1";
     const selectionKey = "listok-kanban-selected-board";
     const viewKey = "listok-kanban-view-v1";
-    const scaleKey = "listok-kanban-scale-v1";
+    const scaleKey = desktopMode ? "listok-desktop-scale-v1" : "listok-kanban-scale-v1";
     const localeKey = "listok-kanban-locale:";
     const defaultScale = 100;
     const minimumScale = 80;
@@ -1163,7 +1216,14 @@
     const board = document.querySelector("#board");
     const boardGrid = document.querySelector("#board-grid");
     const statusTabs = document.querySelector("#status-tabs");
-    const mobileLayout = window.matchMedia("(max-width: 695px)");
+    const mobileLayout = window.matchMedia(desktopMode ? "not all" : "(max-width: 695px)");
+    const desktopHome = document.querySelector("#desktop-home");
+    const desktopHomeButton = document.querySelector("#desktop-home-button");
+    const desktopIdeasButton = document.querySelector("#desktop-ideas");
+    const desktopSearch = document.querySelector("#desktop-search");
+    const desktopSearchInput = document.querySelector("#desktop-search-input");
+    const desktopSearchResults = document.querySelector("#desktop-search-results");
+    const desktopAccount = document.querySelector("#desktop-account");
     const zoomOut = document.querySelector("#zoom-out");
     const zoomReset = document.querySelector("#zoom-reset");
     const zoomIn = document.querySelector("#zoom-in");
@@ -1194,6 +1254,7 @@
     let editor = null;
     let drag = null;
     let activeStatus = statuses[0];
+    let desktopPage = "board";
     let swipe = null;
     let openedSwipe = null;
     let suppressBoardClick = false;
@@ -1305,7 +1366,7 @@
 
     function renderBoardList() {
       const current = boards.find(item => item.id === activeBoardId);
-      boardTitle.textContent = boardDisplayTitle(current);
+      boardTitle.textContent = desktopPage === "home" ? t("boards") : boardDisplayTitle(current);
       const items = boards.map(item => {
         const title = boardDisplayTitle(item);
         const row = element("li");
@@ -1316,16 +1377,119 @@
         button.append(avatar, element("span", "board-link-title", title));
         button.setAttribute("aria-label", title);
         button.title = title;
-        if (item.id === activeBoardId) button.setAttribute("aria-current", "true");
+        if (item.id === activeBoardId && desktopPage !== "home") button.setAttribute("aria-current", "true");
         button.addEventListener("click", () => {
-          if (item.id === activeBoardId) return;
-          selectBoard(item.id);
+          if (item.id === activeBoardId) {
+            if (!desktopMode || desktopPage === "board") return;
+            showDesktopPage(editor?.status === "ideas" ? "ideas" : "board");
+          } else {
+            selectBoard(item.id);
+          }
           boardList.querySelector("[aria-current]")?.focus({ preventScroll: true });
         });
         row.append(button);
         return row;
       });
       boardList.replaceChildren(...items);
+      if (desktopMode) renderDesktopHome();
+    }
+
+    function renderDesktopHome() {
+      desktopHome.replaceChildren(...boards.map(item => {
+        const button = element("button", "desktop-home-board", boardDisplayTitle(item));
+        button.addEventListener("click", () => {
+          selectBoard(item.id);
+          boardList.querySelector("[aria-current]")?.focus({ preventScroll: true });
+        });
+        return button;
+      }));
+    }
+
+    function showDesktopPage(page) {
+      if (page === desktopPage) return;
+      if (drag) endDrag();
+      desktopPage = page;
+      hideRenameForm();
+      closeActions();
+      renderLists();
+      renderBoardList();
+    }
+
+    function renderDesktopPage() {
+      const overview = desktopPage === "home";
+      board.hidden = overview;
+      desktopHome.hidden = !overview;
+      renameButton.hidden = overview;
+      desktopIdeasButton.hidden = overview || (view.showIdeas === false && desktopPage !== "ideas");
+      desktopIdeasButton.textContent = t(desktopPage === "ideas" ? "backToBoard" : "ideas");
+      desktopIdeasButton.setAttribute("aria-pressed", String(desktopPage === "ideas"));
+      if (overview) desktopHomeButton.setAttribute("aria-current", "page");
+      else desktopHomeButton.removeAttribute("aria-current");
+    }
+
+    function searchTasks(item) {
+      if (item.id === activeBoardId) return tasks;
+      if (cloud) return cloud.document.boards.find(candidate => candidate.id === item.id)?.tasks ?? [];
+      try { return parseTasks(readStorage(taskKey(item.id))); }
+      catch { return []; }
+    }
+
+    function renderDesktopSearch() {
+      const query = desktopSearchInput.value.trim().toLocaleLowerCase(locale);
+      const matches = text => text.toLocaleLowerCase(locale).includes(query);
+      const results = [];
+      for (const item of boards) {
+        const title = boardDisplayTitle(item);
+        if (matches(title)) results.push({ item, title });
+        if (!query) continue;
+        for (const task of searchTasks(item)) {
+          if (task.status === "ideas" && view.showIdeas === false) continue;
+          if (matches(task.title) || matches(task.description ?? "")) results.push({ item, title, task });
+        }
+      }
+      const nodes = results.map(({ item, title, task }) => {
+        const button = element("button", "desktop-search-result");
+        button.append(element("span", "", task?.title ?? title));
+        if (task) button.append(element("span", "desktop-search-context", title));
+        button.addEventListener("click", () => {
+          desktopSearch.close();
+          selectBoard(item.id);
+          if (task) {
+            showDesktopPage(task.status === "ideas" ? "ideas" : "board");
+            focusTask(task.id);
+          } else {
+            boardList.querySelector("[aria-current]")?.focus({ preventScroll: true });
+          }
+        });
+        return button;
+      });
+      if (!nodes.length) nodes.push(element("p", "desktop-search-empty", t("noSearchResults")));
+      desktopSearchResults.replaceChildren(...nodes);
+    }
+
+    function openDesktopSearch() {
+      if (desktopSearch.open) return;
+      desktopSearchInput.value = "";
+      renderDesktopSearch();
+      desktopSearch.showModal();
+      desktopSearchInput.focus();
+    }
+
+    function updateDesktopAccount(user) {
+      const name = document.querySelector("#desktop-account-name");
+      const status = document.querySelector("#desktop-account-status");
+      const label = [user?.user_metadata?.first_name, user?.user_metadata?.full_name, user?.email?.split("@")[0]]
+        .find(value => typeof value === "string" && value.trim());
+      if (label) {
+        delete name.dataset.i18n;
+        name.textContent = label;
+      } else {
+        name.dataset.i18n = "account";
+        name.textContent = t("account");
+      }
+      status.dataset.i18n = user ? "cloudProfile" : "localProfile";
+      status.textContent = t(status.dataset.i18n);
+      document.querySelector("#desktop-avatar").textContent = label ? Array.from(label.trim())[0].toLocaleUpperCase(locale) : "";
     }
 
     function loadScale() {
@@ -1368,10 +1532,10 @@
 
     function renderView() {
       const savedTheme = view.theme === "classic" || view.theme === "glass" ? view.theme : "blue";
-      const theme = previewBlue ? "blue" : savedTheme;
+      const theme = desktopMode ? "desktop" : previewBlue ? "blue" : savedTheme;
       document.documentElement.dataset.theme = theme;
-      themeSelect.value = theme;
-      themeColor.content = { blue: "#dce5ec", classic: "#edf5fa", glass: "#a1a889" }[theme];
+      themeSelect.value = desktopMode ? savedTheme : theme;
+      themeColor.content = { blue: "#dce5ec", classic: "#edf5fa", glass: "#a1a889", desktop: "#ffffff" }[theme];
       board.classList.toggle("without-headings", view.showHeadings === false);
       board.classList.toggle("without-titles", view.showTitles === false);
       board.classList.toggle("without-descriptions", view.showDescriptions === false);
@@ -1383,6 +1547,7 @@
       const mobile = mobileLayout.matches;
       const showIdeas = view.showIdeas !== false || editor?.status === "ideas";
       if (!showIdeas && activeStatus === "ideas") activeStatus = "todo";
+      if (!showIdeas && desktopPage === "ideas") desktopPage = "board";
       statusTabs.hidden = !mobile;
       for (const [status, { section, heading, tab }] of lanes) {
         const available = status !== "ideas" || showIdeas;
@@ -1390,11 +1555,14 @@
         tab.hidden = !available;
         tab.tabIndex = selected ? 0 : -1;
         tab.setAttribute("aria-selected", String(selected));
-        section.hidden = !available || (mobile && !selected);
+        section.hidden = desktopMode
+          ? (status === "ideas") !== (desktopPage === "ideas")
+          : !available || (mobile && !selected);
         if (mobile) section.setAttribute("role", "tabpanel");
         else section.removeAttribute("role");
         section.setAttribute("aria-labelledby", mobile ? tab.id : heading.id);
       }
+      if (desktopMode) renderDesktopPage();
     }
 
     function selectStatus(status) {
@@ -1444,6 +1612,7 @@
       editor = draftTasks.get(id) ?? null;
       reconcileDraft();
       activeStatus = editor?.status ?? "todo";
+      desktopPage = desktopMode && editor?.status === "ideas" ? "ideas" : "board";
       hideRenameForm();
       renderBoardList();
       render();
@@ -1538,6 +1707,7 @@
     function openEditor(status, id = null) {
       if (editor) {
         if (mobileLayout.matches) selectStatus(editor.status);
+        if (desktopMode) showDesktopPage(editor.status === "ideas" ? "ideas" : "board");
         board.querySelector(".editor input")?.focus();
         return;
       }
@@ -1955,6 +2125,48 @@
       sidebarToggle.setAttribute("aria-label", collapsed ? t("expandSidebar") : t("collapseSidebar"));
     });
 
+    if (desktopMode) {
+      desktopHomeButton.addEventListener("click", () => showDesktopPage("home"));
+      desktopIdeasButton.addEventListener("click", () => showDesktopPage(desktopPage === "ideas" ? "board" : "ideas"));
+      document.querySelector("#desktop-search-button").addEventListener("click", openDesktopSearch);
+      document.querySelector("#desktop-search-close").addEventListener("click", () => desktopSearch.close());
+      desktopSearchInput.addEventListener("input", renderDesktopSearch);
+      desktopSearchInput.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        desktopSearchResults.querySelector("button")?.click();
+      });
+      document.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          if (document.querySelector("dialog[open]:not(#desktop-search)")) return;
+          event.preventDefault();
+          openDesktopSearch();
+        }
+      });
+      const profile = desktopAccount.closest(".sidebar-footer");
+      const setProfileOpen = open => {
+        profile.classList.toggle("is-profile-open", open);
+        desktopAccount.setAttribute("aria-expanded", String(open));
+      };
+      desktopAccount.addEventListener("click", () => {
+        const signIn = document.querySelector("#cloud-login");
+        if (!cloudOwner && !signIn.hidden && !signIn.disabled) {
+          signIn.click();
+        } else {
+          setProfileOpen(!profile.classList.contains("is-profile-open"));
+        }
+      });
+      document.addEventListener("click", event => {
+        if (!profile.contains(event.target)) setProfileOpen(false);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && profile.classList.contains("is-profile-open")) {
+          setProfileOpen(false);
+          desktopAccount.focus();
+        }
+      });
+    }
+
     zoomOut.addEventListener("click", () => setScale(boardScale - scaleStep));
     zoomReset.addEventListener("click", () => setScale(defaultScale));
     zoomIn.addEventListener("click", () => setScale(boardScale + scaleStep));
@@ -2057,6 +2269,10 @@
       cloud?.close();
       cloud = null;
       if (drag) endDrag();
+      if (desktopMode) {
+        desktopSearch.close();
+        desktopPage = "board";
+      }
       editor = null;
       draftTasks.clear();
       hideRenameForm();
@@ -2244,7 +2460,7 @@
         if (ownerId) {
           try { saved = readStorage(localeKey + ownerId); } catch {}
         }
-        language.value = saved === "ru" ? "ru" : "en";
+        language.value = saved === "ru" || saved === "en" ? saved : desktopMode ? "ru" : "en";
         applyLocale(language.value);
         showStatus(statusState);
       }
@@ -2338,6 +2554,7 @@
             if (!session) void syncAdmin(null);
             return;
           }
+          if (desktopMode) updateDesktopAccount(session?.user);
           void syncAdmin(session?.user.id ?? null);
           void enterAccount(session?.user.id ?? null);
           if (event === "INITIAL_SESSION" && returnedFromAuth && !session) {
@@ -2591,6 +2808,7 @@
     }
 
     loadScale();
+    if (desktopMode) applyLocale("ru");
     refreshWorkspace();
     if (cloudConfig.url && cloudConfig.publishableKey) void enableCloud();
   </script>
