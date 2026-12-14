@@ -508,6 +508,8 @@
       cursor: pointer;
     }
     .zoom-setting { cursor: default; }
+    .download-app { color: inherit; text-decoration: none; }
+    .download-app:hover { text-decoration: underline; text-underline-offset: 3px; }
     .theme-select {
       min-width: 0;
       min-height: 38px;
@@ -963,6 +965,7 @@
     <label class="view-setting"><span data-i18n="columnHeadings">Column headings</span> <input type="checkbox" role="switch" data-view="showHeadings"></label>
     <label class="view-setting"><span data-i18n="taskTitles">Task titles</span> <input type="checkbox" role="switch" data-view="showTitles"></label>
     <label class="view-setting"><span data-i18n="taskDescriptions">Task descriptions</span> <input type="checkbox" role="switch" data-view="showDescriptions"></label>
+    <a class="view-setting download-app" href="./downloads/Listok.exe" download="Listok.exe" data-i18n="downloadWindows">Download for Windows</a>
     <section class="admin-settings" id="admin-settings" aria-labelledby="admin-heading" hidden>
       <h3 id="admin-heading" data-i18n="adminHeading">Administration</h3>
       <label class="view-setting">
@@ -1066,6 +1069,7 @@
       zoomIn: ["Zoom in", "Увеличить масштаб"],
       zoomAnnounce: ["Board zoom {scale}%.", "Масштаб доски {scale}%."],
       viewSettings: ["View settings", "Настройки вида"],
+      downloadWindows: ["Download for Windows", "Скачать для Windows"],
       storageError: ["The browser couldn't save your changes. They'll be available while this tab is open.", "Браузер не смог сохранить изменения. Они доступны, пока открыта эта вкладка."],
       kanbanBoard: ["Kanban board", "Канбан-доска"],
       taskLists: ["Task lists", "Списки задач"],
