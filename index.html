@@ -1634,6 +1634,10 @@
       tasks = tasks.filter(item => item.id !== id);
       const index = target ? tasks.findIndex(item => item.id === target && item.status === status) : -1;
       const moved = { ...task, status };
+      if (status !== task.status) {
+        if (status === "done") moved.completedAt = Date.now();
+        else delete moved.completedAt;
+      }
       if (index < 0) tasks.push(moved);
       else tasks.splice(index + Number(after), 0, moved);
       save();
@@ -1779,7 +1783,8 @@
         if (!name) return;
         const current = tasks.find(task => task.id === editor.id);
         const id = current?.id ?? createId();
-        const task = { id, status: current?.status ?? editor.status, title: name, description: description.value.trim() };
+        const task = { ...current, id, status: current?.status ?? editor.status, title: name, description: description.value.trim() };
+        if (!current && task.status === "done") task.completedAt = Date.now();
         if (current) tasks = tasks.map(item => item.id === id ? task : item);
         else tasks.push(task);
         editor = null;
@@ -2420,7 +2425,7 @@
       }
 
       try {
-        module = await import("./cloud.mjs?v=3");
+        module = await import("./cloud.mjs?v=4");
         client = await module.createCloudClient(cloudConfig);
       } catch {
         showStatus("cloudUnavailable");

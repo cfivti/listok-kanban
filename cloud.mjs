@@ -70,7 +70,11 @@ export function normalizeDocument(value) {
         if (!taskStatuses.has(task.status) || typeof task.description !== "string") {
           throw new Error("Invalid workspace task");
         }
-        return { id, status: task.status, title, description: task.description };
+        const card = { id, status: task.status, title, description: task.description };
+        if (task.status === "done" && Number.isSafeInteger(task.completedAt) && task.completedAt > 0) {
+          card.completedAt = task.completedAt;
+        }
+        return card;
       });
       return { id, title, tasks };
     }),
